@@ -15,6 +15,7 @@ concurrency:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   test-and-deploy:
@@ -50,11 +51,17 @@ jobs:
         env:
           FIREBASE_STORAGE_BUCKET: ram-port.appspot.com
 
+      - name: Authenticate to Google Cloud (Keyless OIDC)
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/843189379022/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc
+          service_account: github-hosting-deploy@ram-port.iam.gserviceaccount.com
+
       - name: Deploy to Firebase Hosting (ramanathan-sks)
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_RAM_PORT }}
           channelId: live
           projectId: ram-port
