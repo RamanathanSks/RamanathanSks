@@ -30,7 +30,12 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Firebase config
+        run: npm run generate:firebase-config
+        env:
+          FIREBASE_STORAGE_BUCKET: ram-port.appspot.com
 
       - name: Type-check (app & specs)
         run: |
