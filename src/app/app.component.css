@@ -51,7 +51,16 @@ mat-sidenav-content {
   display: flex;
   justify-content: space-between;
   padding: 0 1.5rem;
-  transition: all 0.3s ease;
+  transition:
+    transform var(--duration-base) var(--ease-fluid),
+    opacity var(--duration-base) var(--ease-fluid),
+    background-color var(--duration-base) ease;
+}
+
+.toolbar.toolbar-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .titlediv {
@@ -77,7 +86,9 @@ mat-sidenav-content {
   object-fit: contain;
   filter: brightness(1.2);
   opacity: 0;
-  transition: transform 0.3s ease, opacity 0.35s ease;
+  transition:
+    transform var(--duration-base) var(--ease-fluid),
+    opacity 0.35s var(--ease-fluid);
 }
 
 .titleimg.loaded {
@@ -85,7 +96,7 @@ mat-sidenav-content {
 }
 
 .titleimg:hover {
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
 /* Footer */
@@ -126,14 +137,18 @@ mat-sidenav-content {
   align-items: center;
   justify-content: center;
   transition:
-    transform 0.3s ease,
-    filter 0.3s ease;
+    transform var(--duration-base) var(--ease-fluid),
+    filter var(--duration-base) var(--ease-fluid);
   filter: grayscale(1) opacity(0.7);
 }
 
 .smlnk:hover {
-  transform: translateY(-5px);
+  transform: translateY(-3px);
   filter: grayscale(0) opacity(1);
+}
+
+.smlnk:active {
+  transform: translateY(-1px) scale(0.95);
 }
 
 .social-icon {
@@ -152,19 +167,29 @@ mat-sidenav-content {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 1px;
-  transition: color 0.3s ease;
+  border-radius: 10px;
+  transition:
+    color var(--duration-fast) var(--ease-fluid),
+    background-color var(--duration-fast) var(--ease-fluid),
+    transform var(--duration-fast) var(--ease-fluid);
   text-decoration: none;
 }
 
 .sidelink:hover {
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.05);
+  transform: translateX(4px);
 }
 
 .sidenavIcon {
   margin-right: 15px;
   filter: invert(1);
-  opacity: 0.8;
+  opacity: 0.75;
+  transition: opacity var(--duration-fast) var(--ease-fluid);
+}
+
+.sidelink:hover .sidenavIcon {
+  opacity: 1;
 }
 
 /* Utilities */
@@ -184,12 +209,28 @@ mat-sidenav-content {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(10px) scale(0.94);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-fluid),
+    transform var(--duration-base) var(--ease-fluid),
+    background-color var(--duration-fast) ease;
 }
 
-#myBtn:hover {
+#myBtn.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+#myBtn.visible:hover {
   background: rgba(255, 255, 255, 0.2);
-  transform: translateY(-5px);
+  transform: translateY(-3px);
+}
+
+#myBtn.visible:active {
+  transform: translateY(0) scale(0.95);
 }
 
 /* Menu */
@@ -228,19 +269,58 @@ main {
 
 /* Responsive */
 @media (max-width: 600px) {
+  mat-sidenav {
+    width: min(260px, 80vw);
+  }
+
   .toolbar {
+    height: 60px;
     padding: 0 0.5rem;
   }
 
+  main {
+    padding-top: 60px;
+  }
+
+  mat-progress-bar {
+    top: 60px;
+  }
+
+  .title-link {
+    min-width: 110px;
+    height: 40px;
+  }
+
   .titleimg {
-    height: 80px;
+    height: 48px;
   }
 
   .footer {
     padding: 2rem 1rem;
   }
 
+  .footCon {
+    margin-bottom: 1rem;
+  }
+
+  .footTxt {
+    font-size: 1.15rem;
+  }
+
   .social-links {
-    gap: 1rem;
+    gap: 1.15rem;
+  }
+
+  .social-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  #myBtn {
+    width: 44px;
+    height: 44px;
+    bottom: 20px;
+    right: 16px;
+    border-radius: 12px;
   }
 }

@@ -18,7 +18,7 @@
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   max-width: 500px;
   width: 100%;
-  animation: fadeIn 0.8s ease-out;
+  animation: fadeIn 460ms var(--ease-fluid) both;
 }
 
 .error-code {
@@ -68,13 +68,19 @@ p {
   border-radius: 30px;
   text-decoration: none;
   font-weight: 500;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform var(--duration-base) var(--ease-fluid),
+    box-shadow var(--duration-base) var(--ease-fluid);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .back-home-btn:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.back-home-btn:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .back-home-btn mat-icon {
@@ -84,7 +90,7 @@ p {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -94,11 +100,25 @@ p {
 }
 
 @media (max-width: 600px) {
-  .error-code {
-    font-size: 6rem;
+  .not-found-container {
+    min-height: calc(100dvh - 60px);
+    padding: 1rem;
   }
-  
+
+  .error-code {
+    font-size: 5rem;
+  }
+
   .content {
-    padding: 2rem;
+    padding: 1.75rem 1.25rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  .back-home-btn {
+    width: 100%;
+    justify-content: center;
   }
 }
