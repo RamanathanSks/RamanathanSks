@@ -1,21 +1,59 @@
-<p class="barcode-hint">Click (or) Scan</p>
-<a
-  class="barcode-link"
-  [class.skeleton-shimmer]="!isBarcodeLoaded"
-  [href]="instagramurl"
-  target="_blank"
-  rel="noopener noreferrer"
->
-  <img
-    matTooltip="Instagram"
-    matTooltipPosition="below"
-    height="200"
-    width="200"
-    [class.loaded]="isBarcodeLoaded"
-    (load)="onBarcodeLoad()"
-    (error)="onBarcodeLoad()"
-    [src]="barcodeImgUrl"
-    alt="Instagram QR code"
-    draggable="false"
-  />
-</a>
+<div class="qr-card">
+  <div class="qr-header">
+    <div class="qr-brand">
+      <div class="ig-badge" aria-hidden="true">
+        <img
+          src="https://img.icons8.com/ios-filled/50/ffffff/instagram-new.png"
+          alt=""
+          draggable="false"
+        />
+      </div>
+      <div class="qr-identity">
+        <h3 class="qr-handle">{{ handle }}</h3>
+        <span class="qr-subtitle">Photography &amp; Visual Stories</span>
+      </div>
+    </div>
+    <button type="button" class="qr-close-btn" aria-label="Close" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="qr-frame-outer">
+    <a
+      class="barcode-link"
+      [class.skeleton-shimmer]="!isBarcodeLoaded"
+      [href]="instagramurl"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Open Instagram profile"
+    >
+      <img
+        [class.loaded]="isBarcodeLoaded"
+        (load)="onBarcodeLoad()"
+        (error)="onBarcodeLoad()"
+        [src]="barcodeImgUrl"
+        alt="Instagram QR code for ramanathan_sks"
+        draggable="false"
+      />
+    </a>
+  </div>
+
+  <p class="barcode-hint">Scan with your camera or open directly</p>
+
+  <div class="qr-actions">
+    <a
+      class="qr-btn-primary"
+      [href]="instagramurl"
+      target="_blank"
+      rel="noopener noreferrer"
+      (click)="close()"
+    >
+      <span>Open Instagram</span>
+      <mat-icon>north_east</mat-icon>
+    </a>
+    <button type="button" class="qr-btn-secondary" (click)="copyHandle()">
+      <mat-icon>{{ copied ? 'check' : 'content_copy' }}</mat-icon>
+      <span>{{ copied ? 'Copied!' : 'Copy ' + handle }}</span>
+    </button>
+  </div>
+</div>

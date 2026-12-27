@@ -90,6 +90,20 @@ body {
     box-shadow: none !important;
 }
 
+.custom-qr-dialog .mat-mdc-dialog-surface {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 28px !important;
+    overflow: visible !important;
+    padding: 0 !important;
+}
+
+.custom-qr-backdrop {
+    background: rgba(0, 0, 0, 0.72) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
 /* Global Image Skeleton Loading */
 .skeleton-shimmer {
     background: linear-gradient(
