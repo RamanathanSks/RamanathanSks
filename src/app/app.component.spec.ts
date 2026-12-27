@@ -7,11 +7,12 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatRippleModule } from '@angular/material/core';
-import { AppComponent } from './app.component';
+import { of } from 'rxjs';
+import { AppComponent, barcodeDialog } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -44,5 +45,23 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     expect(app.title).toEqual('Ramanathan');
+  });
+
+  it('should open barcodeDialog with custom glassmorphic modal options', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const dialog = TestBed.inject(MatDialog);
+    const openSpy = vi
+      .spyOn(dialog, 'open')
+      .mockReturnValue({ afterClosed: () => of(undefined) } as never);
+
+    app.openbarcode();
+
+    expect(openSpy).toHaveBeenCalledWith(barcodeDialog, {
+      panelClass: 'custom-qr-dialog',
+      backdropClass: 'custom-qr-backdrop',
+      width: '340px',
+      maxWidth: '92vw',
+    });
   });
 });
