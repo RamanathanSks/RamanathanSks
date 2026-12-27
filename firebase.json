@@ -24,6 +24,15 @@
         ]
       },
       {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(js|css|webp|avif|jpg|jpeg|png|gif|svg|ico|woff|woff2)",
         "headers": [
           {

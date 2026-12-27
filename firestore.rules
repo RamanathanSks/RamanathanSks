@@ -1,33 +1,21 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model & Access Pattern
+// ===============================================================
+//
+// No client-accessible Firestore collections.
+// The portfolio app now loads all media dynamically from Firebase Storage
+// and no longer accesses Cloud Firestore from the client.
+//
+// All client reads and writes are denied by default. Any administrative
+// access, if ever needed, is handled via the Firebase Console or Admin SDK.
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Public read-only portfolio collections; writes only via Admin SDK / Firebase Console
-    match /gallery/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /cards/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /home/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /image/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /tiles/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    // Deny all other collections and writes by default
+    // Deny all client reads and writes: the portfolio app loads all media
+    // dynamically from Firebase Storage and does not access Firestore from the client.
     match /{document=**} {
       allow read, write: if false;
     }

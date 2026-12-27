@@ -3,6 +3,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { ImageserviceService } from '../imageservice.service';
+import { StorageManifest } from '../Model/interface';
 import { GalleryComponent } from './gallery.component';
 
 describe('GalleryComponent', () => {
@@ -10,38 +11,37 @@ describe('GalleryComponent', () => {
   let fixture: ComponentFixture<GalleryComponent>;
   let mockImageService: {
     feedbackNotify: boolean;
-    getCarouselObs$: ReturnType<typeof vi.fn>;
-    getCardImgObs$: ReturnType<typeof vi.fn>;
-    getHomeObs$: ReturnType<typeof vi.fn>;
-    getImageObs$: ReturnType<typeof vi.fn>;
-    getTilesObs$: ReturnType<typeof vi.fn>;
+    getManifest$: ReturnType<typeof vi.fn>;
+    preloadImages: ReturnType<typeof vi.fn>;
     getFavorites: ReturnType<typeof vi.fn>;
     toggleFavorite: ReturnType<typeof vi.fn>;
-    getMobileOperatingSystem: ReturnType<typeof vi.fn>;
     openSnackBar: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
+    const mockManifest: StorageManifest = {
+      home: [{ url: 'https://example.com/h1.jpg' }],
+      carousel: [{ url: 'https://example.com/c1.jpg' }],
+      cards: [
+        {
+          id: 'home/cards/IMG1.jpeg',
+          url: 'https://example.com/card1.jpg',
+          likeCnt: 4,
+          des: 'IMG1',
+          color: 'none',
+        },
+      ],
+      images: [{ url: 'https://example.com/i1.jpg' }],
+      tiles: [{ url: 'https://example.com/t1.jpg' }],
+      assets: {},
+    };
+
     mockImageService = {
       feedbackNotify: true,
-      getCarouselObs$: vi.fn().mockReturnValue(of([{ url: 'https://example.com/c1.jpg' }])),
-      getCardImgObs$: vi.fn().mockReturnValue(
-        of([
-          {
-            id: 'ca_img1',
-            url: 'https://example.com/card1.jpg',
-            likeCnt: 4,
-            des: 'Yercard',
-            color: 'none',
-          },
-        ]),
-      ),
-      getHomeObs$: vi.fn().mockReturnValue(of([{ url: 'https://example.com/h1.jpg' }])),
-      getImageObs$: vi.fn().mockReturnValue(of([{ url: 'https://example.com/i1.jpg' }])),
-      getTilesObs$: vi.fn().mockReturnValue(of([{ url: 'https://example.com/t1.jpg' }])),
+      getManifest$: vi.fn().mockReturnValue(of(mockManifest)),
+      preloadImages: vi.fn(),
       getFavorites: vi.fn().mockReturnValue(new Set<string>()),
       toggleFavorite: vi.fn().mockReturnValue(true),
-      getMobileOperatingSystem: vi.fn().mockReturnValue('WIN'),
       openSnackBar: vi.fn(),
     };
 
@@ -59,13 +59,10 @@ describe('GalleryComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create and lazily load all 5 gallery collections', () => {
+  it('should create and load all gallery sections from a single Storage manifest call', () => {
     expect(component).toBeTruthy();
-    expect(mockImageService.getCarouselObs$).toHaveBeenCalledTimes(1);
-    expect(mockImageService.getCardImgObs$).toHaveBeenCalledTimes(1);
-    expect(mockImageService.getHomeObs$).toHaveBeenCalledTimes(1);
-    expect(mockImageService.getImageObs$).toHaveBeenCalledTimes(1);
-    expect(mockImageService.getTilesObs$).toHaveBeenCalledTimes(1);
+    expect(mockImageService.getManifest$).toHaveBeenCalledTimes(1);
+    expect(mockImageService.preloadImages).toHaveBeenCalledTimes(1);
     expect(component.carouselImgList.length).toBe(1);
     expect(component.cardsimgList.length).toBe(1);
     expect(component.topBackgroundImages).toEqual(['https://example.com/h1.jpg']);
@@ -74,7 +71,7 @@ describe('GalleryComponent', () => {
     expect(component.isLoading()).toBe(false);
   });
 
-  it('should toggle favorite state locally without Firestore writes', () => {
+  it('should toggle favorite state locally without backend writes', () => {
     component.changeColor('https://example.com/card1.jpg');
     expect(mockImageService.toggleFavorite).toHaveBeenCalledWith('https://example.com/card1.jpg');
     expect(component.cardsimgList[0].color).toBe('warn');

@@ -20,6 +20,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @Output() stateChange = new EventEmitter<string>();
   currentUrl = '/';
   isLogoLoaded = false;
+  logoUrl = environment.IMAGES.LOGO;
 
   githuburl: string;
   codeurl: string;

@@ -1,29 +1,59 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
-import { getApp, getApps, initializeApp } from 'firebase/app';
-import { collection, getDocs, getFirestore } from 'firebase/firestore/lite';
-import { from, Observable, of } from 'rxjs';
-import { catchError, shareReplay, tap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { map, shareReplay } from 'rxjs/operators';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { environment } from 'src/environments/environment.prod';
-import { CARDS, GALLERY, HOME, IMAGELST, TILES } from './Model/interface';
+import {
+  CARDS,
+  GALLERY,
+  HOME,
+  IMAGELST,
+  StorageManifest,
+  StorageObjectItem,
+  TILES,
+} from './Model/interface';
 
-const SESSION_CACHE_PREFIX = 'ram_port_cache_v1_';
-const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const MANIFEST_CACHE_KEY = 'ram_port_storage_manifest_v3';
+const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes fresh window; stale cache still serves instantly via SWR
 const FAVORITES_STORAGE_KEY = 'ram_port_favorites_v1';
+const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|avif|gif)$/i;
 
-interface CachedPayload<T> {
+export const STORAGE_FOLDERS = {
+  PROFILE: 'profile/',
+  HERO: 'hero/',
+  HIGHLIGHTS: 'highlights/',
+  STORIES: 'stories/',
+  FRAMES: 'frames/',
+  MOMENTS: 'moments/',
+} as const;
+
+interface CachedManifest {
   timestamp: number;
-  data: T[];
+  data: StorageManifest;
 }
 
-export type FirestoreCollectionFetcher = <T>(
-  collectionName: string,
-  includeId: boolean,
-) => Promise<T[]>;
+interface StorageListResponse {
+  items?: StorageObjectItem[];
+  nextPageToken?: string;
+}
 
-export const FIRESTORE_FETCHER = new InjectionToken<FirestoreCollectionFetcher>(
-  'FIRESTORE_FETCHER',
+export type StorageBucketFetcher = () => Promise<StorageObjectItem[]>;
+
+export const STORAGE_BUCKET_FETCHER = new InjectionToken<StorageBucketFetcher>(
+  'STORAGE_BUCKET_FETCHER',
 );
+
+const naturalCompare = (a: string, b: string): number =>
+  a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+
+const EMPTY_MANIFEST: StorageManifest = {
+  home: [],
+  carousel: [],
+  cards: [],
+  images: [],
+  tiles: [],
+  assets: {},
+};
 
 @Injectable({
   providedIn: 'root',
@@ -37,56 +67,67 @@ export class ImageserviceService {
   imageList: IMAGELST[] = [];
   tilesImgList: TILES[] = [];
 
-  private carousel$?: Observable<GALLERY[]>;
-  private cards$?: Observable<CARDS[]>;
-  private home$?: Observable<HOME[]>;
-  private image$?: Observable<IMAGELST[]>;
-  private tiles$?: Observable<TILES[]>;
+  private manifest$?: Observable<StorageManifest>;
+  private preloadedUrls = new Set<string>();
   private bypassCacheOnReload = this.isPageReload();
+  private readonly storageBucket = environment.firebase?.storageBucket || 'ram-port.appspot.com';
 
   constructor(
     private _snackBar: MatSnackBar,
-    @Optional() @Inject(FIRESTORE_FETCHER) private customFetcher?: FirestoreCollectionFetcher | null,
+    @Optional() @Inject(STORAGE_BUCKET_FETCHER) private customFetcher?: StorageBucketFetcher | null,
   ) {}
 
-  /** Fetch gallery carousel items once per session (cached in memory + sessionStorage). */
+  /**
+   * Single-request dynamic manifest for the entire Firebase Storage bucket.
+   * Uses in-memory replay + localStorage Stale-While-Revalidate (SWR) so repeat visits
+   * render instantaneously while newly uploaded images appear automatically.
+   */
+  getManifest$(): Observable<StorageManifest> {
+    if (!this.manifest$) {
+      this.manifest$ = this.createManifestStream().pipe(shareReplay(1));
+    }
+    return this.manifest$;
+  }
+
+  /** Fetch gallery Highlights items (Storage folder: highlights/). */
   getCarouselObs$(): Observable<GALLERY[]> {
-    if (!this.carousel$) {
-      this.carousel$ = this.fetchOnceWithCache<GALLERY>('gallery', this.carouselImgList);
-    }
-    return this.carousel$;
+    return this.getManifest$().pipe(map((manifest) => manifest.carousel));
   }
 
-  /** Fetch gallery card items once per session (cached in memory + sessionStorage). */
+  /** Fetch Visual Stories masonry items (Storage folder: stories/). */
   getCardImgObs$(): Observable<CARDS[]> {
-    if (!this.cards$) {
-      this.cards$ = this.fetchOnceWithCache<CARDS>('cards', this.cardsimgList, true);
-    }
-    return this.cards$;
+    return this.getManifest$().pipe(map((manifest) => manifest.cards));
   }
 
-  /** Fetch home hero/carousel items once per session. */
+  /** Fetch Gallery Hero & Bottom Carousel items (Storage folder: hero/). */
   getHomeObs$(): Observable<HOME[]> {
-    if (!this.home$) {
-      this.home$ = this.fetchOnceWithCache<HOME>('home', this.homeImgList);
-    }
-    return this.home$;
+    return this.getManifest$().pipe(map((manifest) => manifest.home));
   }
 
-  /** Fetch gallery 'image' collection items once per session. */
+  /** Fetch Frames masonry items (Storage folder: frames/). */
   getImageObs$(): Observable<IMAGELST[]> {
-    if (!this.image$) {
-      this.image$ = this.fetchOnceWithCache<IMAGELST>('image', this.imageList);
-    }
-    return this.image$;
+    return this.getManifest$().pipe(map((manifest) => manifest.images));
   }
 
-  /** Fetch gallery 'tiles' collection items once per session. */
+  /** Fetch Moments masonry items (Storage folder: moments/). */
   getTilesObs$(): Observable<TILES[]> {
-    if (!this.tiles$) {
-      this.tiles$ = this.fetchOnceWithCache<TILES>('tiles', this.tilesImgList);
+    return this.getManifest$().pipe(map((manifest) => manifest.tiles));
+  }
+
+  /** Warm browser & Service Worker image cache for high-priority or adjacent images. */
+  preloadImages(urls: string[]): void {
+    if (typeof Image === 'undefined') {
+      return;
     }
-    return this.tiles$;
+    for (const url of urls) {
+      if (!url || this.preloadedUrls.has(url)) {
+        continue;
+      }
+      this.preloadedUrls.add(url);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+    }
   }
 
   /** Returns the set of image URLs favorited by the visitor in localStorage. */
@@ -126,77 +167,189 @@ export class ImageserviceService {
     });
   }
 
-  private fetchOnceWithCache<T>(
-    collectionName: string,
-    targetList: T[],
-    includeId = false,
-  ): Observable<T[]> {
-    const cached = this.bypassCacheOnReload ? null : this.readSessionCache<T>(collectionName);
-    if (cached) {
-      targetList.length = 0;
-      targetList.push(...cached);
-      return of(cached);
+  private createManifestStream(): Observable<StorageManifest> {
+    const cached = this.readManifestCache();
+    const isFresh = cached !== null && Date.now() - cached.timestamp <= CACHE_TTL_MS;
+
+    // Fast path: fresh cache & not an explicit reload -> 0 network requests
+    if (cached && isFresh && !this.bypassCacheOnReload) {
+      this.syncLists(cached.data);
+      return of(cached.data);
     }
 
-    const fetcher = this.customFetcher ?? this.defaultFirestoreFetcher;
+    return new Observable<StorageManifest>((subscriber) => {
+      // Stale-While-Revalidate: emit cached manifest immediately so UI renders in 0ms
+      if (cached && !this.bypassCacheOnReload) {
+        this.syncLists(cached.data);
+        subscriber.next(cached.data);
+      }
 
-    // One-time REST read via firestore/lite avoids persistent WebSocket snapshot listeners.
-    return from(fetcher<T>(collectionName, includeId)).pipe(
-      tap((items) => {
-        targetList.length = 0;
-        targetList.push(...items);
-        this.writeSessionCache(collectionName, items);
-      }),
-      catchError((error) => {
-        console.error(`Error fetching ${collectionName}:`, error);
-        return of([] as T[]);
-      }),
-      shareReplay(1),
-    );
+      const fetcher = this.customFetcher ?? this.defaultStorageFetcher;
+      fetcher()
+        .then((objects) => {
+          const manifest = this.buildManifest(objects);
+          this.syncLists(manifest);
+          this.writeManifestCache(manifest);
+          this.syncServiceWorkerCache(manifest);
+          subscriber.next(manifest);
+          subscriber.complete();
+        })
+        .catch((error) => {
+          console.error('Error fetching Firebase Storage manifest:', error);
+          if (!cached || this.bypassCacheOnReload) {
+            const fallback = cached?.data ?? EMPTY_MANIFEST;
+            this.syncLists(fallback);
+            subscriber.next(fallback);
+          }
+          subscriber.complete();
+        });
+    });
   }
 
-  private defaultFirestoreFetcher: FirestoreCollectionFetcher = async <T>(
-    collectionName: string,
-    includeId: boolean,
-  ): Promise<T[]> => {
-    const app = getApps().length ? getApp() : initializeApp(environment.firebase);
-    const db = getFirestore(app);
-    const snapshot = await getDocs(collection(db, collectionName));
-    return snapshot.docs.map((doc) => {
-      const data = doc.data() as T;
-      return includeId ? ({ ...data, id: doc.id } as T) : data;
-    });
+  private defaultStorageFetcher: StorageBucketFetcher = async (): Promise<StorageObjectItem[]> => {
+    const allItems: StorageObjectItem[] = [];
+    let pageToken: string | undefined;
+
+    do {
+      const url = new URL(`https://firebasestorage.googleapis.com/v0/b/${this.storageBucket}/o`);
+      if (pageToken) {
+        url.searchParams.set('pageToken', pageToken);
+      }
+      const response = await fetch(url.toString());
+      if (!response.ok) {
+        throw new Error(`Storage list request failed (${response.status})`);
+      }
+      const json = (await response.json()) as StorageListResponse;
+      if (Array.isArray(json.items)) {
+        allItems.push(...json.items);
+      }
+      pageToken = json.nextPageToken;
+    } while (pageToken);
+
+    return allItems;
   };
 
-  private readSessionCache<T>(key: string): T[] | null {
+  private buildManifest(objects: StorageObjectItem[]): StorageManifest {
+    const manifest: StorageManifest = {
+      home: [],
+      carousel: [],
+      cards: [],
+      images: [],
+      tiles: [],
+      assets: {},
+    };
+
+    const imageObjects = objects
+      .filter((item) => item?.name && !item.name.endsWith('/') && IMAGE_EXT_REGEX.test(item.name))
+      .sort((a, b) => naturalCompare(a.name, b.name));
+
+    for (const item of imageObjects) {
+      const path = item.name;
+      const lowerPath = path.toLowerCase();
+      const bucket = item.bucket || this.storageBucket;
+      const url = this.buildPublicMediaUrl(bucket, path);
+      const fileName = path.split('/').pop() ?? path;
+
+      if (lowerPath.startsWith(STORAGE_FOLDERS.STORIES)) {
+        manifest.cards.push({
+          id: path,
+          url,
+          likeCnt: 0,
+          des: this.extractTitle(fileName),
+          color: 'none',
+        });
+      } else if (lowerPath.startsWith(STORAGE_FOLDERS.HERO)) {
+        manifest.home.push({ url, name: fileName });
+      } else if (lowerPath.startsWith(STORAGE_FOLDERS.HIGHLIGHTS)) {
+        manifest.carousel.push({ url, name: fileName });
+      } else if (lowerPath.startsWith(STORAGE_FOLDERS.FRAMES)) {
+        manifest.images.push({ url, name: fileName });
+      } else if (lowerPath.startsWith(STORAGE_FOLDERS.MOMENTS)) {
+        manifest.tiles.push({ url, name: fileName });
+      } else if (lowerPath.startsWith(STORAGE_FOLDERS.PROFILE)) {
+        const lowerFile = fileName.toLowerCase();
+        if (lowerFile.startsWith('foto.')) {
+          manifest.assets.profile = url;
+        } else if (lowerFile.startsWith('me.bw.')) {
+          manifest.assets.aboutBw = url;
+        } else if (lowerFile.startsWith('me.color.')) {
+          manifest.assets.aboutColor = url;
+        } else if (lowerFile.startsWith('name.')) {
+          manifest.assets.logo = url;
+        } else if (lowerFile.startsWith('insta_barcode.')) {
+          manifest.assets.barcode = url;
+        }
+      }
+    }
+
+    return manifest;
+  }
+
+  private buildPublicMediaUrl(bucket: string, objectPath: string): string {
+    return `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(objectPath)}?alt=media`;
+  }
+
+  private extractTitle(fileName: string): string {
+    const withoutExt = fileName.replace(/\.[^.]+$/, '');
+    return withoutExt.replace(/[-_]+/g, ' ').trim() || 'Photography Piece';
+  }
+
+  private syncLists(manifest: StorageManifest): void {
+    this.homeImgList = manifest.home;
+    this.carouselImgList = manifest.carousel;
+    this.cardsimgList = manifest.cards;
+    this.imageList = manifest.images;
+    this.tilesImgList = manifest.tiles;
+  }
+
+  private readManifestCache(): CachedManifest | null {
     try {
-      const raw = sessionStorage.getItem(SESSION_CACHE_PREFIX + key);
+      const raw = localStorage.getItem(MANIFEST_CACHE_KEY);
       if (!raw) {
         return null;
       }
-      const payload = JSON.parse(raw) as CachedPayload<T>;
-      if (!payload || !Array.isArray(payload.data)) {
+      const parsed = JSON.parse(raw) as CachedManifest;
+      if (!parsed || !parsed.data || !Array.isArray(parsed.data.cards)) {
         return null;
       }
-      if (Date.now() - payload.timestamp > CACHE_TTL_MS) {
-        sessionStorage.removeItem(SESSION_CACHE_PREFIX + key);
-        return null;
-      }
-      return payload.data;
+      return parsed;
     } catch {
       return null;
     }
   }
 
-  private writeSessionCache<T>(key: string, data: T[]): void {
+  private writeManifestCache(data: StorageManifest): void {
     try {
-      const payload: CachedPayload<T> = {
+      const payload: CachedManifest = {
         timestamp: Date.now(),
         data,
       };
-      sessionStorage.setItem(SESSION_CACHE_PREFIX + key, JSON.stringify(payload));
+      localStorage.setItem(MANIFEST_CACHE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota / privacy mode errors
+    }
+  }
+
+  private syncServiceWorkerCache(manifest: StorageManifest): void {
+    try {
+      if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+        return;
+      }
+      const controller = navigator.serviceWorker.controller;
+      if (!controller) {
+        return;
+      }
+      const activeUrls = [
+        ...manifest.home.map((i) => i.url),
+        ...manifest.carousel.map((i) => i.url),
+        ...manifest.cards.map((i) => i.url),
+        ...manifest.images.map((i) => i.url),
+        ...manifest.tiles.map((i) => i.url),
+        ...Object.values(manifest.assets).filter((u): u is string => Boolean(u)),
+      ];
+      controller.postMessage({ type: 'PRUNE_CACHE', activeUrls });
+    } catch {
+      // Ignore service worker messaging errors
     }
   }
 

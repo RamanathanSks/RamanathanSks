@@ -3,7 +3,7 @@
     <mat-progress-bar mode="indeterminate" color="warn"></mat-progress-bar>
   }
 
-  <!-- Gallery Hero Header (uses Firestore `home` collection) -->
+  <!-- Gallery Hero Header (Storage folder: hero/) -->
   <header class="gallery-hero">
     <div class="hero-bg-overlay"></div>
     <div class="hero-bg-images">
@@ -51,7 +51,7 @@
     </div>
   </header>
 
-  <!-- Featured Section (Horizontal Scroll — Firestore `gallery` collection) -->
+  <!-- Featured Section (Horizontal Scroll — Storage folder: highlights/) -->
   <section class="featured-section">
     <div class="featured-header">
       <h2 class="featured-title">Highlights</h2>
@@ -86,7 +86,7 @@
     </div>
   </section>
 
-  <!-- Main Masonry Grid (Firestore `cards` collection) -->
+  <!-- Main Masonry Grid (Storage folder: stories/) -->
   <div class="gallery-wrapper">
     <div class="section-header">
       <h2 class="featured-title">Visual Stories</h2>
@@ -140,7 +140,7 @@
     </div>
   </div>
 
-  <!-- Frames Section (Firestore `image` collection) -->
+  <!-- Frames Section (Storage folder: frames/) -->
   @if (imageList.length > 0) {
     <section class="gallery-wrapper">
       <div class="section-header">
@@ -182,7 +182,7 @@
     </section>
   }
 
-  <!-- Tiles Grid Section (Firestore `tiles` collection) -->
+  <!-- Tiles Grid Section (Storage folder: moments/) -->
   @if (tilesImgList.length > 0) {
     <section class="gallery-wrapper">
       <div class="section-header">
@@ -224,7 +224,7 @@
     </section>
   }
 
-  <!-- Dynamic Smooth Carousel Section (Firestore `home` collection) -->
+  <!-- Dynamic Smooth Carousel Section (Storage folder: hero/) -->
   <section class="bottom-carousel-section">
     <div
       id="galleryCarousel"

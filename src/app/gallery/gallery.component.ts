@@ -1,7 +1,7 @@
 import { Component, HostListener, OnInit, OnDestroy, Inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Title } from '@angular/platform-browser';
-import { forkJoin, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ImageserviceService } from '../imageservice.service';
 import { CARDS, GALLERY, IMAGELST, TILES } from '../Model/interface';
 import { environment } from 'src/environments/environment.prod';
@@ -37,17 +37,11 @@ export class GalleryComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.dataSub = forkJoin([
-      this.imgser.getCarouselObs$(),
-      this.imgser.getCardImgObs$(),
-      this.imgser.getHomeObs$(),
-      this.imgser.getImageObs$(),
-      this.imgser.getTilesObs$(),
-    ]).subscribe({
-      next: ([carousel, cards, home, images, tiles]) => {
+    this.dataSub = this.imgser.getManifest$().subscribe({
+      next: (manifest) => {
         const favorites = this.imgser.getFavorites();
-        this.carouselImgList = carousel;
-        this.cardsimgList = cards.map((card) => {
+        this.carouselImgList = manifest.carousel;
+        this.cardsimgList = manifest.cards.map((card) => {
           const isFav = favorites.has(card.url);
           return {
             ...card,
@@ -55,12 +49,18 @@ export class GalleryComponent implements OnInit, OnDestroy {
             likeCnt: isFav ? (card.likeCnt || 0) + 1 : card.likeCnt || 0,
           };
         });
-        if (home.length > 0) {
-          this.topBackgroundImages = home.map((item) => item.url);
+        if (manifest.home.length > 0) {
+          this.topBackgroundImages = manifest.home.map((item) => item.url);
         }
-        this.imageList = images;
-        this.tilesImgList = tiles;
+        this.imageList = manifest.images;
+        this.tilesImgList = manifest.tiles;
         this.isLoading.set(false);
+
+        // Preload above-the-fold hero & first couple of highlights for instant display
+        this.imgser.preloadImages([
+          ...this.topBackgroundImages.slice(0, 3),
+          ...this.carouselImgList.slice(0, 2).map((i) => i.url),
+        ]);
       },
       error: () => {
         this.isLoading.set(false);
@@ -302,8 +302,10 @@ export class PhotoDialog {
   constructor(
     public dialogRef: MatDialogRef<PhotoDialog>,
     @Inject(MAT_DIALOG_DATA) public data: { images: { url: string }[]; index: number },
+    private imgser: ImageserviceService,
   ) {
     this.currentIndex = data.index;
+    this.preloadAdjacent();
   }
 
   onImageLoad(): void {
@@ -317,11 +319,23 @@ export class PhotoDialog {
   next(): void {
     this.isImageLoaded = false;
     this.currentIndex = (this.currentIndex + 1) % this.data.images.length;
+    this.preloadAdjacent();
   }
 
   prev(): void {
     this.isImageLoaded = false;
     this.currentIndex = (this.currentIndex - 1 + this.data.images.length) % this.data.images.length;
+    this.preloadAdjacent();
+  }
+
+  private preloadAdjacent(): void {
+    const len = this.data.images.length;
+    if (len <= 1) {
+      return;
+    }
+    const nextUrl = this.data.images[(this.currentIndex + 1) % len]?.url;
+    const prevUrl = this.data.images[(this.currentIndex - 1 + len) % len]?.url;
+    this.imgser.preloadImages([nextUrl, prevUrl].filter(Boolean));
   }
 
   @HostListener('window:keydown', ['$event'])
