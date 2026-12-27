@@ -24,14 +24,14 @@ if (fs.existsSync(outPath) && !hasEnvConfig && !force) {
 }
 
 const config = {
-  apiKey: env.FIREBASE_API_KEY || 'apiKey',
-  authDomain: env.FIREBASE_AUTH_DOMAIN || 'authDomain',
-  databaseURL: env.FIREBASE_DATABASE_URL || 'databaseURL',
-  projectId: env.FIREBASE_PROJECT_ID || 'projectId',
-  storageBucket: env.FIREBASE_STORAGE_BUCKET || 'storageBucket',
-  messagingSenderId: env.FIREBASE_MESSAGING_SENDER_ID || 'messagingSenderId',
-  appId: env.FIREBASE_APP_ID || 'appId',
-  measurementId: env.FIREBASE_MEASUREMENT_ID || 'measurementId',
+  apiKey: env.FIREBASE_API_KEY || '',
+  authDomain: env.FIREBASE_AUTH_DOMAIN || 'ram-port.firebaseapp.com',
+  databaseURL: env.FIREBASE_DATABASE_URL || '',
+  projectId: env.FIREBASE_PROJECT_ID || 'ram-port',
+  storageBucket: env.FIREBASE_STORAGE_BUCKET || 'ram-port.appspot.com',
+  messagingSenderId: env.FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: env.FIREBASE_APP_ID || '',
+  measurementId: env.FIREBASE_MEASUREMENT_ID || '',
 };
 
 if (!hasEnvConfig) {
