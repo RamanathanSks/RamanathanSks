@@ -30,11 +30,13 @@
 
     <!-- Media Section -->
     <div class="hero-media">
-      <div class="image-wrapper">
+      <div class="image-wrapper" [class.skeleton-shimmer]="!isImageLoaded">
         <img
           [class.loaded]="isImageLoaded"
           [src]="imgurl"
           (load)="loadedImg()"
+          (error)="loadedImg()"
+          fetchpriority="high"
           alt="Ramanathan Profile"
           class="hero-img"
           draggable="false"

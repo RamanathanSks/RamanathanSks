@@ -7,30 +7,43 @@
   <header class="gallery-hero">
     <div class="hero-bg-overlay"></div>
     <div class="hero-bg-images">
-      <img
-        [src]="topBackgroundImages[0]"
-        class="hero-img-bg bg-1"
-        alt=""
-        loading="lazy"
-        decoding="async"
-        draggable="false"
-      />
-      <img
-        [src]="topBackgroundImages[1]"
-        class="hero-img-bg bg-2"
-        alt=""
-        loading="lazy"
-        decoding="async"
-        draggable="false"
-      />
-      <img
-        [src]="topBackgroundImages[2]"
-        class="hero-img-bg bg-3"
-        alt=""
-        loading="lazy"
-        decoding="async"
-        draggable="false"
-      />
+      <div class="hero-img-bg bg-1" [class.skeleton-shimmer]="!isImageLoaded('hero-0')">
+        <img
+          [src]="topBackgroundImages[0]"
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable="false"
+          (load)="onImageLoad('hero-0')"
+          (error)="onImageLoad('hero-0')"
+          [class.loaded]="isImageLoaded('hero-0')"
+        />
+      </div>
+      <div class="hero-img-bg bg-2" [class.skeleton-shimmer]="!isImageLoaded('hero-1')">
+        <img
+          [src]="topBackgroundImages[1]"
+          alt=""
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          draggable="false"
+          (load)="onImageLoad('hero-1')"
+          (error)="onImageLoad('hero-1')"
+          [class.loaded]="isImageLoaded('hero-1')"
+        />
+      </div>
+      <div class="hero-img-bg bg-3" [class.skeleton-shimmer]="!isImageLoaded('hero-2')">
+        <img
+          [src]="topBackgroundImages[2]"
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable="false"
+          (load)="onImageLoad('hero-2')"
+          (error)="onImageLoad('hero-2')"
+          [class.loaded]="isImageLoaded('hero-2')"
+        />
+      </div>
     </div>
     <div class="hero-content">
       <h1 class="hero-title">Visual Stories</h1>
@@ -46,18 +59,29 @@
     </div>
 
     <div class="featured-carousel">
-      @for (item of carouselImgList; track $index) {
-        <div class="featured-item" (click)="viewPhoto($index, carouselImgList)">
-          <img
-            [src]="item.url"
-            [alt]="'Featured ' + $index"
-            loading="lazy"
-            decoding="async"
-            draggable="false"
-            (load)="onImageLoad('featured-' + $index)"
-            [class.loaded]="isImageLoaded('featured-' + $index)"
-          />
-        </div>
+      @if (isLoading()) {
+        @for (n of featuredSkeletons; track n) {
+          <div class="featured-item skeleton-shimmer" aria-hidden="true"></div>
+        }
+      } @else {
+        @for (item of carouselImgList; track $index) {
+          <div
+            class="featured-item"
+            [class.skeleton-shimmer]="!isImageLoaded('featured-' + $index)"
+            (click)="viewPhoto($index, carouselImgList)"
+          >
+            <img
+              [src]="item.url"
+              [alt]="'Featured ' + $index"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              (load)="onImageLoad('featured-' + $index)"
+              (error)="onImageLoad('featured-' + $index)"
+              [class.loaded]="isImageLoaded('featured-' + $index)"
+            />
+          </div>
+        }
       }
     </div>
   </section>
@@ -69,34 +93,49 @@
       <div class="line-accent"></div>
     </div>
     <div class="masonry-grid">
-      @for (item of cardsimgList; track $index) {
-        <div class="photo-item">
-          <img
-            [src]="item.url"
-            draggable="false"
-            loading="lazy"
-            decoding="async"
-            [alt]="item.des || 'Photography Piece'"
-            (load)="onImageLoad('masonry-' + $index)"
-            [class.loaded]="isImageLoaded('masonry-' + $index)"
-          />
+      @if (isLoading()) {
+        @for (height of masonrySkeletonHeights; track $index) {
+          <div
+            class="photo-item skeleton-card skeleton-shimmer"
+            [style.height.px]="height"
+            aria-hidden="true"
+          ></div>
+        }
+      } @else {
+        @for (item of cardsimgList; track $index) {
+          <div
+            class="photo-item"
+            [class.skeleton-shimmer]="!isImageLoaded('masonry-' + $index)"
+            [class.loading-skeleton]="!isImageLoaded('masonry-' + $index)"
+          >
+            <img
+              [src]="item.url"
+              draggable="false"
+              loading="lazy"
+              decoding="async"
+              [alt]="item.des || 'Photography Piece'"
+              (load)="onImageLoad('masonry-' + $index)"
+              (error)="onImageLoad('masonry-' + $index)"
+              [class.loaded]="isImageLoaded('masonry-' + $index)"
+            />
 
-          <div class="photo-overlay">
-            <div class="action-buttons">
-              <button class="btn-icon" matTooltip="View Details" (click)="viewPhoto($index)">
-                <mat-icon>fullscreen</mat-icon>
-              </button>
-              <button
-                class="btn-icon"
-                [class.liked]="item.color === 'warn'"
-                [matTooltip]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
-                (click)="changeColor(item.url)"
-              >
-                <mat-icon>favorite</mat-icon>
-              </button>
+            <div class="photo-overlay">
+              <div class="action-buttons">
+                <button class="btn-icon" matTooltip="View Details" (click)="viewPhoto($index)">
+                  <mat-icon>fullscreen</mat-icon>
+                </button>
+                <button
+                  class="btn-icon"
+                  [class.liked]="item.color === 'warn'"
+                  [matTooltip]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
+                  (click)="changeColor(item.url)"
+                >
+                  <mat-icon>favorite</mat-icon>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        }
       }
     </div>
   </div>
@@ -110,7 +149,12 @@
       </div>
       <div class="masonry-grid">
         @for (item of imageList; track $index) {
-          <div class="photo-item clickable-item" (click)="viewPhoto($index, imageList)">
+          <div
+            class="photo-item clickable-item"
+            [class.skeleton-shimmer]="!isImageLoaded('frame-' + $index)"
+            [class.loading-skeleton]="!isImageLoaded('frame-' + $index)"
+            (click)="viewPhoto($index, imageList)"
+          >
             <img
               [src]="item.url"
               draggable="false"
@@ -118,6 +162,7 @@
               decoding="async"
               [alt]="'Frame ' + ($index + 1)"
               (load)="onImageLoad('frame-' + $index)"
+              (error)="onImageLoad('frame-' + $index)"
               [class.loaded]="isImageLoaded('frame-' + $index)"
             />
             <div class="photo-overlay">
@@ -146,7 +191,12 @@
       </div>
       <div class="masonry-grid">
         @for (item of tilesImgList; track $index) {
-          <div class="photo-item clickable-item" (click)="viewPhoto($index, tilesImgList)">
+          <div
+            class="photo-item clickable-item"
+            [class.skeleton-shimmer]="!isImageLoaded('tile-' + $index)"
+            [class.loading-skeleton]="!isImageLoaded('tile-' + $index)"
+            (click)="viewPhoto($index, tilesImgList)"
+          >
             <img
               [src]="item.url"
               draggable="false"
@@ -154,6 +204,7 @@
               decoding="async"
               [alt]="'Moment ' + ($index + 1)"
               (load)="onImageLoad('tile-' + $index)"
+              (error)="onImageLoad('tile-' + $index)"
               [class.loaded]="isImageLoaded('tile-' + $index)"
             />
             <div class="photo-overlay">
@@ -193,7 +244,11 @@
       </div>
       <div class="carousel-inner">
         @for (img of topBackgroundImages; track $index) {
-          <div class="carousel-item" [class.active]="$index === 0">
+          <div
+            class="carousel-item"
+            [class.active]="$index === 0"
+            [class.skeleton-shimmer]="!isImageLoaded('carousel-' + $index)"
+          >
             <img
               [src]="img"
               class="d-block w-100"
@@ -201,6 +256,9 @@
               loading="lazy"
               decoding="async"
               draggable="false"
+              (load)="onImageLoad('carousel-' + $index)"
+              (error)="onImageLoad('carousel-' + $index)"
+              [class.loaded]="isImageLoaded('carousel-' + $index)"
             />
           </div>
         }

@@ -9,7 +9,19 @@
     <!-- Visual Column -->
     <div class="visual-column">
       <div class="image-frame" [class.show-color]="showColor" (click)="toggleColor()">
-        <img [src]="imgurl" draggable="false" alt="Ramanathan Profile" class="bw-img" />
+        @if (!isBwLoaded) {
+          <div class="about-skeleton skeleton-shimmer" aria-hidden="true"></div>
+        }
+        <img
+          [src]="imgurl"
+          draggable="false"
+          fetchpriority="high"
+          alt="Ramanathan Profile"
+          class="bw-img"
+          [class.loaded]="isBwLoaded"
+          (load)="onBwLoad()"
+          (error)="onBwLoad()"
+        />
         <img
           [src]="colorImgUrl"
           draggable="false"
@@ -17,6 +29,9 @@
           decoding="async"
           alt="Ramanathan Color Profile"
           class="color-img"
+          [class.loaded]="isColorLoaded"
+          (load)="onColorLoad()"
+          (error)="onColorLoad()"
         />
         <div class="experience-tag">
           <span class="years">5+</span>

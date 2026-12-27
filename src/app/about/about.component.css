@@ -76,6 +76,14 @@
     border-radius: 20px;
     background: rgba(255, 255, 255, 0.02);
     cursor: pointer;
+    min-height: 360px;
+}
+
+.about-skeleton {
+    position: absolute;
+    inset: 20px;
+    border-radius: 10px;
+    z-index: 0;
 }
 
 .image-frame img {
@@ -85,6 +93,16 @@
     filter: saturate(0.8);
     transition: filter 0.5s ease, opacity 0.5s ease;
     display: block;
+    position: relative;
+    z-index: 1;
+}
+
+.image-frame .bw-img {
+    opacity: 0;
+}
+
+.image-frame .bw-img.loaded {
+    opacity: 1;
 }
 
 .image-frame .color-img {
@@ -94,10 +112,11 @@
     height: calc(100% - 40px);
     object-fit: cover;
     opacity: 0;
+    z-index: 2;
 }
 
-.image-frame:hover .color-img,
-.image-frame.show-color .color-img {
+.image-frame:hover .color-img.loaded,
+.image-frame.show-color .color-img.loaded {
     opacity: 1;
     filter: saturate(1.1);
 }
@@ -110,6 +129,7 @@
     position: absolute;
     bottom: -20px;
     right: -20px;
+    z-index: 3;
     background: #fff;
     color: #000;
     padding: 20px;

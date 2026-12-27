@@ -15,6 +15,8 @@ export class AboutComponent implements OnInit {
   imgurl = environment.IMAGES.GALLERY_ME;
   colorImgUrl = environment.IMAGES.GALLERY_ME_COLOR;
   showColor = false;
+  isBwLoaded = false;
+  isColorLoaded = false;
 
   constructor(
     private title: Title,
@@ -25,6 +27,14 @@ export class AboutComponent implements OnInit {
   }
 
   ngOnInit(): void {}
+
+  onBwLoad(): void {
+    this.isBwLoaded = true;
+  }
+
+  onColorLoad(): void {
+    this.isColorLoaded = true;
+  }
 
   toggleColor(): void {
     this.showColor = !this.showColor;

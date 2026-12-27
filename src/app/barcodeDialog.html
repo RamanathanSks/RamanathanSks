@@ -1,10 +1,19 @@
 <p class="barcode-hint">Click (or) Scan</p>
-<a class="barcode-link" [href]="instagramurl" target="_blank" rel="noopener noreferrer">
+<a
+  class="barcode-link"
+  [class.skeleton-shimmer]="!isBarcodeLoaded"
+  [href]="instagramurl"
+  target="_blank"
+  rel="noopener noreferrer"
+>
   <img
     matTooltip="Instagram"
     matTooltipPosition="below"
     height="200"
     width="200"
+    [class.loaded]="isBarcodeLoaded"
+    (load)="onBarcodeLoad()"
+    (error)="onBarcodeLoad()"
     [src]="barcodeImgUrl"
     alt="Instagram QR code"
     draggable="false"

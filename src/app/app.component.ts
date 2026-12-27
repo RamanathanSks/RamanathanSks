@@ -19,6 +19,7 @@ export class AppComponent implements OnInit, OnDestroy {
   status = '';
   @Output() stateChange = new EventEmitter<string>();
   currentUrl = '/';
+  isLogoLoaded = false;
 
   githuburl: string;
   codeurl: string;
@@ -42,6 +43,10 @@ export class AppComponent implements OnInit, OnDestroy {
     this.facebookurl = environment.FACEBOOK_URL;
     this.fhpixurl = environment.FHPIX_URL;
     this.twitterurl = environment.TWITTER_URL;
+  }
+
+  onLogoLoad(): void {
+    this.isLogoLoaded = true;
   }
 
   Connect(): void {
@@ -118,11 +123,21 @@ export class AppComponent implements OnInit, OnDestroy {
       .barcode-link {
         outline: none;
         display: block;
+        width: 200px;
+        height: 200px;
+        border-radius: 12px;
+        overflow: hidden;
       }
 
       .barcode-link img {
         vertical-align: super;
         cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+      }
+
+      .barcode-link img.loaded {
+        opacity: 1;
       }
 
       .barcode-hint {
@@ -135,9 +150,14 @@ export class AppComponent implements OnInit, OnDestroy {
 export class barcodeDialog {
   instagramurl: string;
   barcodeImgUrl: string;
+  isBarcodeLoaded = false;
   constructor() {
     this.instagramurl = environment.INSTAGRAM_URL;
     this.barcodeImgUrl = environment.IMAGES.INSTA_BARCODE;
+  }
+
+  onBarcodeLoad(): void {
+    this.isBarcodeLoaded = true;
   }
 }
 

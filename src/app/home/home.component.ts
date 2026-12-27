@@ -26,7 +26,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
   isImageLoaded = false;
   loadedImg() {
-    console.log('Image Loaded');
     this.isImageLoaded = true;
   }
   Connect() {

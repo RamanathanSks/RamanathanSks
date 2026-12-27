@@ -18,6 +18,8 @@ export class GalleryComponent implements OnInit, OnDestroy {
   imageList: IMAGELST[] = [];
   tilesImgList: TILES[] = [];
   isLoading = signal(true);
+  readonly featuredSkeletons = [0, 1, 2, 3];
+  readonly masonrySkeletonHeights = [260, 340, 220, 300, 320, 240, 280, 360];
 
   topBackgroundImages: string[] = environment.IMAGES.CAROUSEL;
   instagramUrl = environment.INSTAGRAM_URL;
@@ -136,7 +138,17 @@ export class GalleryComponent implements OnInit, OnDestroy {
         }
 
         <div class="image-wrapper">
-          <img [src]="data.images[currentIndex].url" class="lightbox-img" alt="Enlarged view" />
+          @if (!isImageLoaded) {
+            <div class="lightbox-skeleton skeleton-shimmer" aria-hidden="true"></div>
+          }
+          <img
+            [src]="data.images[currentIndex].url"
+            class="lightbox-img"
+            [class.loaded]="isImageLoaded"
+            (load)="onImageLoad()"
+            (error)="onImageLoad()"
+            alt="Enlarged view"
+          />
         </div>
 
         @if (data.images.length > 1) {
@@ -183,12 +195,30 @@ export class GalleryComponent implements OnInit, OnDestroy {
         height: 100%;
         padding: 2rem;
       }
+      .image-wrapper {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-width: min(70vw, 480px);
+        min-height: min(50vh, 360px);
+      }
+      .lightbox-skeleton {
+        position: absolute;
+        inset: 0;
+        border-radius: 12px;
+      }
       .lightbox-img {
         max-width: 90vw;
         max-height: 85vh;
         object-fit: contain;
         border-radius: 8px;
         box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        transition: opacity 0.35s ease;
+      }
+      .lightbox-img.loaded {
+        opacity: 1;
         animation: zoomIn 0.3s ease-out;
       }
       @keyframes zoomIn {
@@ -267,6 +297,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
 })
 export class PhotoDialog {
   currentIndex: number;
+  isImageLoaded = false;
 
   constructor(
     public dialogRef: MatDialogRef<PhotoDialog>,
@@ -275,15 +306,21 @@ export class PhotoDialog {
     this.currentIndex = data.index;
   }
 
+  onImageLoad(): void {
+    this.isImageLoaded = true;
+  }
+
   close(): void {
     this.dialogRef.close();
   }
 
   next(): void {
+    this.isImageLoaded = false;
     this.currentIndex = (this.currentIndex + 1) % this.data.images.length;
   }
 
   prev(): void {
+    this.isImageLoaded = false;
     this.currentIndex = (this.currentIndex - 1 + this.data.images.length) % this.data.images.length;
   }
 
