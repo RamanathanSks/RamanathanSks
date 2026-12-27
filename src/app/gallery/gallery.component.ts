@@ -178,6 +178,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
         justify-content: center;
         align-items: center;
         z-index: 10000;
+        animation: fluidFade 220ms var(--ease-fluid) both;
       }
       .lightbox-overlay {
         position: absolute;
@@ -215,15 +216,15 @@ export class GalleryComponent implements OnInit, OnDestroy {
         border-radius: 8px;
         box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
         opacity: 0;
-        transition: opacity 0.35s ease;
+        transition: opacity 280ms var(--ease-fluid);
       }
       .lightbox-img.loaded {
         opacity: 1;
-        animation: zoomIn 0.3s ease-out;
+        animation: zoomIn 280ms var(--ease-fluid) both;
       }
       @keyframes zoomIn {
         from {
-          transform: scale(0.9);
+          transform: scale(0.97);
           opacity: 0;
         }
         to {
@@ -246,10 +247,16 @@ export class GalleryComponent implements OnInit, OnDestroy {
         justify-content: center;
         align-items: center;
         z-index: 10;
-        transition: background 0.3s;
+        transition:
+          background-color var(--duration-fast) ease,
+          transform var(--duration-fast) var(--ease-fluid);
       }
       .close-btn:hover {
         background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.05);
+      }
+      .close-btn:active {
+        transform: scale(0.95);
       }
       .nav-btn {
         position: absolute;
@@ -265,7 +272,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
         justify-content: center;
         align-items: center;
         z-index: 5;
-        transition: background 0.3s;
+        transition: background-color var(--duration-fast) ease;
       }
       .nav-btn:hover {
         background: rgba(255, 255, 255, 0.2);

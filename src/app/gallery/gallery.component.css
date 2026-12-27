@@ -6,6 +6,10 @@
     min-height: 100vh;
 }
 
+.gallery-page {
+    animation: fluidFade 380ms var(--ease-fluid) both;
+}
+
 /* Gallery Hero Section */
 .gallery-hero {
     position: relative;
@@ -47,7 +51,7 @@
     height: 500px;
     border-radius: 20px;
     overflow: hidden;
-    transition: all 0.8s ease;
+    transition: transform 600ms var(--ease-fluid);
 }
 
 .hero-img-bg img {
@@ -56,7 +60,9 @@
     object-fit: cover;
     opacity: 0;
     filter: blur(2px);
-    transition: opacity 0.6s ease, filter 0.8s ease;
+    transition:
+        opacity 520ms var(--ease-fluid),
+        filter 600ms var(--ease-fluid);
     display: block;
 }
 
@@ -83,6 +89,7 @@
     position: relative;
     z-index: 3;
     text-align: center;
+    animation: fluidReveal 500ms var(--ease-fluid) 80ms both;
 }
 
 .hero-title {
@@ -108,6 +115,7 @@
     padding: 4rem 2rem;
     max-width: 1600px;
     margin: 0 auto;
+    animation: fluidReveal 460ms var(--ease-fluid) 120ms both;
 }
 
 .section-header {
@@ -152,7 +160,9 @@
     border-radius: 12px;
     overflow: hidden;
     background: #1a1a1a;
-    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition:
+        transform 340ms var(--ease-fluid),
+        box-shadow 340ms var(--ease-fluid);
 }
 
 .photo-item.loading-skeleton {
@@ -164,7 +174,8 @@
 }
 
 .photo-item:hover {
-    transform: translateY(-8px);
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
 }
 
 .photo-item img {
@@ -172,11 +183,13 @@
     height: auto;
     display: block;
     opacity: 0;
-    transition: transform 0.6s ease, opacity 0.45s ease;
+    transition:
+        transform 520ms var(--ease-fluid),
+        opacity 420ms var(--ease-fluid);
 }
 
 .photo-item:hover img {
-    transform: scale(1.05);
+    transform: scale(1.03);
 }
 
 /* Action Overlay */
@@ -191,7 +204,7 @@
     justify-content: center;
     align-items: center;
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 260ms var(--ease-fluid);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 }
@@ -203,6 +216,12 @@
 .action-buttons {
     display: flex;
     gap: 1rem;
+    transform: translateY(6px);
+    transition: transform 280ms var(--ease-fluid);
+}
+
+.photo-item:hover .action-buttons {
+    transform: translateY(0);
 }
 
 .btn-icon {
@@ -217,13 +236,20 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition:
+        transform var(--duration-fast) var(--ease-fluid),
+        background-color var(--duration-fast) ease,
+        color var(--duration-fast) ease;
 }
 
 .btn-icon:hover {
     background: #fff;
     color: #000;
-    transform: scale(1.1);
+    transform: scale(1.07);
+}
+
+.btn-icon:active {
+    transform: scale(0.95);
 }
 
 .btn-icon.liked {
@@ -234,6 +260,7 @@
 .featured-section {
     padding: 6rem 0;
     background: #000;
+    animation: fluidReveal 460ms var(--ease-fluid) 100ms both;
 }
 
 .featured-header {
@@ -270,6 +297,11 @@
     overflow: hidden;
     position: relative;
     cursor: pointer;
+    transition: transform 340ms var(--ease-fluid);
+}
+
+.featured-item:hover {
+    transform: translateY(-3px);
 }
 
 @media (max-width: 900px) {
@@ -284,7 +316,9 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: transform 0.8s ease, opacity 0.45s ease;
+    transition:
+        transform 600ms var(--ease-fluid),
+        opacity 420ms var(--ease-fluid);
 }
 
 .featured-item img.loaded {
@@ -292,7 +326,7 @@
 }
 
 .featured-item:hover img {
-    transform: scale(1.1);
+    transform: scale(1.05);
 }
 
 /* Social Subtitle Re-styled */
@@ -324,7 +358,7 @@
     width: 0;
     height: 2px;
     background: #fff;
-    transition: width 0.3s ease;
+    transition: width var(--duration-base) var(--ease-fluid);
 }
 
 .social-footer a:hover::after {
@@ -334,13 +368,13 @@
 /* Animations */
 .photo-item img.loaded {
     opacity: 1;
-    animation: imageFadeIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    animation: imageFadeIn 460ms var(--ease-fluid) both;
 }
 
 @keyframes imageFadeIn {
     from {
         opacity: 0;
-        transform: scale(1.05);
+        transform: scale(1.02);
     }
     to {
         opacity: 1;

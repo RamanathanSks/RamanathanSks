@@ -13,6 +13,7 @@
     padding: 6rem 2rem;
     max-width: 1200px;
     margin: 0 auto;
+    animation: fluidPageEnter var(--duration-slow) var(--ease-fluid) both;
 }
 
 /* Background Decorations */
@@ -33,6 +34,7 @@
     position: relative;
     z-index: 1;
     margin-bottom: 8rem;
+    animation: fluidReveal 480ms var(--ease-fluid) 60ms both;
 }
 
 .main-title {
@@ -67,6 +69,7 @@
 .visual-column {
     position: sticky;
     top: 120px;
+    animation: fluidReveal 500ms var(--ease-fluid) 140ms both;
 }
 
 .image-frame {
@@ -77,6 +80,14 @@
     background: rgba(255, 255, 255, 0.02);
     cursor: pointer;
     min-height: 360px;
+    transition:
+        border-color var(--duration-base) var(--ease-fluid),
+        transform var(--duration-base) var(--ease-fluid);
+}
+
+.image-frame:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translateY(-2px);
 }
 
 .about-skeleton {
@@ -91,7 +102,9 @@
     height: auto;
     border-radius: 10px;
     filter: saturate(0.8);
-    transition: filter 0.5s ease, opacity 0.5s ease;
+    transition:
+        filter 450ms var(--ease-fluid),
+        opacity 450ms var(--ease-fluid);
     display: block;
     position: relative;
     z-index: 1;
@@ -136,6 +149,11 @@
     border-radius: 15px;
     font-family: 'Outfit', sans-serif;
     box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    transition: transform var(--duration-base) var(--ease-fluid);
+}
+
+.image-frame:hover .experience-tag {
+    transform: translateY(-3px);
 }
 
 .experience-tag .years {
@@ -155,6 +173,7 @@
 /* Right Text Column */
 .text-column {
     padding-top: 2rem;
+    animation: fluidReveal 500ms var(--ease-fluid) 200ms both;
 }
 
 .biography {
@@ -192,6 +211,14 @@
     background: rgba(255, 255, 255, 0.03);
     border-left: 4px solid #fff;
     border-radius: 0 20px 20px 0;
+    transition:
+        background-color var(--duration-base) ease,
+        transform var(--duration-base) var(--ease-fluid);
+}
+
+.quote-box:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(3px);
 }
 
 .quote-text {
@@ -213,6 +240,7 @@
     justify-content: space-between;
     align-items: center;
     backdrop-filter: blur(10px);
+    animation: fluidReveal 500ms var(--ease-fluid) 260ms both;
 }
 
 .cta-text h3 {
@@ -232,7 +260,9 @@
     border-radius: 100px;
     font-weight: 700;
     text-decoration: none;
-    transition: all 0.3s ease;
+    transition:
+        transform var(--duration-base) var(--ease-fluid),
+        box-shadow var(--duration-base) var(--ease-fluid);
     border: none;
     cursor: pointer;
     font-size: 1rem;
@@ -241,8 +271,12 @@
 }
 
 .btn-premium:hover {
-    transform: scale(1.05);
-    box-shadow: 0 10px 30px rgba(255,255,255,0.2);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 10px 28px rgba(255,255,255,0.18);
+}
+
+.btn-premium:active {
+    transform: translateY(0) scale(0.98);
 }
 
 /* Mobile Responsive */

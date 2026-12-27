@@ -44,31 +44,29 @@
 
     <mat-sidenav-content>
       <!-- Toolbar -->
-      @if (offsetFlag) {
-        <mat-toolbar class="toolbar mat-elevation-z6">
-          <button mat-icon-button (mouseenter)="sidenav.open()">
-            <mat-icon>menu</mat-icon>
-          </button>
+      <mat-toolbar class="toolbar mat-elevation-z6" [class.toolbar-hidden]="!offsetFlag">
+        <button mat-icon-button (mouseenter)="sidenav.open()">
+          <mat-icon>menu</mat-icon>
+        </button>
 
-          <div class="titlediv">
-            <a routerLink="" class="title-link" [class.skeleton-shimmer]="!isLogoLoaded">
-              <img
-                class="titleimg"
-                [class.loaded]="isLogoLoaded"
-                (load)="onLogoLoad()"
-                (error)="onLogoLoad()"
-                [src]="logoUrl"
-                alt="RAMANATHAN"
-                draggable="false"
-              />
-            </a>
-          </div>
+        <div class="titlediv">
+          <a routerLink="" class="title-link" [class.skeleton-shimmer]="!isLogoLoaded">
+            <img
+              class="titleimg"
+              [class.loaded]="isLogoLoaded"
+              (load)="onLogoLoad()"
+              (error)="onLogoLoad()"
+              [src]="logoUrl"
+              alt="RAMANATHAN"
+              draggable="false"
+            />
+          </a>
+        </div>
 
-          <button mat-icon-button [matMenuTriggerFor]="menu">
-            <mat-icon>more_vert</mat-icon>
-          </button>
-        </mat-toolbar>
-      }
+        <button mat-icon-button [matMenuTriggerFor]="menu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </mat-toolbar>
 
       <mat-menu #menu="matMenu">
         <a [href]="codeurl" target="_blank">
@@ -147,11 +145,16 @@
       </main>
 
       <!-- GoTop Button -->
-      @if (!offsetFlag) {
-        <button id="myBtn" (click)="gotop()" matTooltip="Scroll to Top">
-          <mat-icon>arrow_upward</mat-icon>
-        </button>
-      }
+      <button
+        id="myBtn"
+        [class.visible]="!offsetFlag"
+        [attr.aria-hidden]="offsetFlag"
+        [tabindex]="offsetFlag ? -1 : 0"
+        (click)="gotop()"
+        matTooltip="Scroll to Top"
+      >
+        <mat-icon>arrow_upward</mat-icon>
+      </button>
     </mat-sidenav-content>
   </mat-sidenav-container>
 </div>
