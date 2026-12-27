@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { BottomSheet } from '../app.component';
-import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { environment } from 'src/environments/environment.prod';
 import { Title } from '@angular/platform-browser';
 @Component({
@@ -17,7 +17,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.title.setTitle('Home | Ramanathan');
   }
   imgurl = environment.IMAGES.PROFILE;
-  resumeUrl = environment.RESUME_URL;
   ngOnDestroy(): void {
     // console.log("Home Component Destroyed")
   }
@@ -29,6 +28,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.isImageLoaded = true;
   }
   Connect() {
-    this._bottomSheet.open(BottomSheet);
+    this._bottomSheet.open(BottomSheet, {
+      panelClass: 'custom-bottom-sheet',
+    });
   }
 }
