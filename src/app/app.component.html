@@ -45,7 +45,12 @@
     <mat-sidenav-content>
       <!-- Toolbar -->
       <mat-toolbar class="toolbar mat-elevation-z6" [class.toolbar-hidden]="!offsetFlag">
-        <button mat-icon-button (mouseenter)="sidenav.open()">
+        <button
+          mat-icon-button
+          aria-label="Open navigation menu"
+          (click)="sidenav.toggle()"
+          (mouseenter)="sidenav.open()"
+        >
           <mat-icon>menu</mat-icon>
         </button>
 
@@ -63,7 +68,7 @@
           </a>
         </div>
 
-        <button mat-icon-button [matMenuTriggerFor]="menu">
+        <button mat-icon-button aria-label="More options" [matMenuTriggerFor]="menu">
           <mat-icon>more_vert</mat-icon>
         </button>
       </mat-toolbar>

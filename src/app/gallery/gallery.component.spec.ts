@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { ImageserviceService } from '../imageservice.service';
 import { StorageManifest } from '../Model/interface';
-import { GalleryComponent } from './gallery.component';
+import { GalleryComponent, PhotoDialog } from './gallery.component';
 
 describe('GalleryComponent', () => {
   let component: GalleryComponent;
@@ -76,5 +76,37 @@ describe('GalleryComponent', () => {
     expect(mockImageService.toggleFavorite).toHaveBeenCalledWith('https://example.com/card1.jpg');
     expect(component.cardsimgList[0].color).toBe('warn');
     expect(component.cardsimgList[0].likeCnt).toBe(5);
+  });
+
+  it('should filter gallery sections using activeTab', () => {
+    expect(component.activeTab()).toBe('all');
+    expect(component.showSection('stories')).toBe(true);
+    expect(component.showSection('frames')).toBe(true);
+    expect(component.showSection('moments')).toBe(true);
+
+    component.setActiveTab('frames');
+    expect(component.showSection('stories')).toBe(false);
+    expect(component.showSection('frames')).toBe(true);
+    expect(component.showSection('moments')).toBe(false);
+  });
+
+  it('should navigate PhotoDialog on horizontal touch swipe', () => {
+    const dialogRef = { close: vi.fn() } as unknown as MatDialogRef<PhotoDialog>;
+    const dialog = new PhotoDialog(
+      dialogRef,
+      {
+        images: [{ url: 'https://example.com/1.jpg' }, { url: 'https://example.com/2.jpg' }],
+        index: 0,
+      },
+      mockImageService as unknown as ImageserviceService,
+    );
+
+    dialog.onTouchStart({ changedTouches: [{ clientX: 200, clientY: 100 }] } as unknown as TouchEvent);
+    dialog.onTouchEnd({ changedTouches: [{ clientX: 120, clientY: 105 }] } as unknown as TouchEvent);
+    expect(dialog.currentIndex).toBe(1);
+
+    dialog.onTouchStart({ changedTouches: [{ clientX: 100, clientY: 100 }] } as unknown as TouchEvent);
+    dialog.onTouchEnd({ changedTouches: [{ clientX: 190, clientY: 102 }] } as unknown as TouchEvent);
+    expect(dialog.currentIndex).toBe(0);
   });
 });

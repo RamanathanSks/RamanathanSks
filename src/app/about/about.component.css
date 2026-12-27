@@ -279,11 +279,47 @@
     transform: translateY(0) scale(0.98);
 }
 
+.tap-hint {
+    display: none;
+}
+
+@media (hover: none) {
+    .tap-hint {
+        display: inline-block;
+        position: absolute;
+        top: 22px;
+        left: 22px;
+        z-index: 3;
+        padding: 4px 10px;
+        border-radius: 100px;
+        background: rgba(13, 13, 13, 0.72);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #ddd;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.72rem;
+        letter-spacing: 0.4px;
+    }
+}
+
 /* Mobile Responsive */
 @media (max-width: 900px) {
+    .about-page {
+        padding: 2.5rem 1.25rem 3.5rem;
+    }
+
+    .hero-section {
+        margin-bottom: 2.5rem;
+    }
+
+    .main-title {
+        font-size: clamp(2.25rem, 10vw, 3.5rem);
+        margin-bottom: 0;
+    }
+
     .story-grid {
         grid-template-columns: 1fr;
-        gap: 4rem;
+        gap: 2.25rem;
     }
 
     .visual-column {
@@ -291,15 +327,79 @@
         top: 0;
     }
 
+    .image-frame {
+        max-width: 340px;
+        margin: 0 auto;
+        padding: 12px;
+        min-height: 260px;
+        border-radius: 18px;
+    }
+
+    .about-skeleton,
+    .image-frame .color-img {
+        inset: 12px;
+    }
+
+    .image-frame .color-img {
+        width: calc(100% - 24px);
+        height: calc(100% - 24px);
+    }
+
+    .text-column {
+        padding-top: 0;
+    }
+
+    .biography {
+        font-size: 1.02rem;
+        line-height: 1.72;
+    }
+
+    .biography p {
+        margin-bottom: 1.35rem;
+    }
+
+    .quote-box {
+        margin: 2rem 0;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .quote-text {
+        font-size: 1.15rem;
+        line-height: 1.55;
+    }
+
     .cta-banner {
+        margin-top: 2.5rem;
         flex-direction: column;
         text-align: center;
-        gap: 2rem;
-        padding: 3rem 2rem;
+        gap: 1.5rem;
+        padding: 2rem 1.5rem;
+        border-radius: 22px;
+    }
+
+    .cta-text h3 {
+        font-size: 1.55rem;
+    }
+
+    .btn-premium {
+        width: 100%;
+        max-width: 280px;
+        padding: 14px 28px;
+        font-size: 0.92rem;
     }
 
     .experience-tag {
-        bottom: 20px;
-        right: 20px;
+        bottom: 16px;
+        right: 16px;
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+
+    .experience-tag .years {
+        font-size: 1.4rem;
+    }
+
+    .experience-tag .label {
+        font-size: 0.68rem;
     }
 }

@@ -219,31 +219,106 @@
 
 /* Mobile Responsive */
 @media (max-width: 900px) {
+    .home-container {
+        min-height: calc(100dvh - 70px);
+        padding: 1.25rem;
+    }
+
     .hero-card {
         flex-direction: column-reverse;
-        border-radius: 20px;
+        border-radius: 24px;
     }
 
     .hero-content {
-        padding: 2.5rem;
+        padding: 1.75rem 2rem 2.25rem;
         text-align: center;
         align-items: center;
     }
 
     .hero-title {
-        font-size: 2.5rem;
+        font-size: clamp(1.9rem, 6.5vw, 2.5rem);
+        margin-bottom: 1rem;
+    }
+
+    .hero-description {
+        font-size: 1.02rem;
+        line-height: 1.65;
+        margin-bottom: 1.75rem;
     }
 
     .hero-media {
-        padding: 3rem 2rem 1rem 2rem;
+        padding: 2rem 1.5rem 0.75rem;
     }
 
     .image-wrapper {
-        max-width: 280px;
+        max-width: 190px;
+        border-radius: 26%;
         transform: rotate(0);
     }
-    
+
     .cta-group {
         justify-content: center;
+    }
+}
+
+@media (max-width: 600px) {
+    :host {
+        min-height: calc(100dvh - 60px);
+    }
+
+    .home-container {
+        min-height: calc(100dvh - 60px);
+        padding: 0.875rem;
+    }
+
+    .hero-card {
+        border-radius: 22px;
+    }
+
+    .hero-media {
+        padding: 1.5rem 1.25rem 0.5rem;
+    }
+
+    .image-wrapper {
+        max-width: 148px;
+        border-width: 3px;
+        border-radius: 28%;
+    }
+
+    .hero-content {
+        padding: 1rem 1.25rem 1.6rem;
+    }
+
+    .welcome-badge {
+        padding: 5px 14px;
+        font-size: 0.82rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .hero-title {
+        font-size: clamp(1.65rem, 7.2vw, 2.1rem);
+        line-height: 1.15;
+        margin-bottom: 0.85rem;
+    }
+
+    .hero-description {
+        font-size: 0.93rem;
+        line-height: 1.6;
+        margin-bottom: 1.4rem;
+    }
+
+    .cta-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        padding: 12px 14px;
+        font-size: 0.92rem;
+        text-align: center;
+        border-radius: 12px;
     }
 }

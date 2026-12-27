@@ -6,6 +6,8 @@ import { ImageserviceService } from '../imageservice.service';
 import { CARDS, GALLERY, IMAGELST, TILES } from '../Model/interface';
 import { environment } from 'src/environments/environment.prod';
 
+export type GalleryTab = 'all' | 'stories' | 'frames' | 'moments';
+
 @Component({
   selector: 'app-gallery',
   templateUrl: './gallery.component.html',
@@ -18,6 +20,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
   imageList: IMAGELST[] = [];
   tilesImgList: TILES[] = [];
   isLoading = signal(true);
+  activeTab = signal<GalleryTab>('all');
   readonly featuredSkeletons = [0, 1, 2, 3];
   readonly masonrySkeletonHeights = [260, 340, 220, 300, 320, 240, 280, 360];
 
@@ -34,6 +37,15 @@ export class GalleryComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
   ) {
     this.title.setTitle('Gallery | Ramanathan');
+  }
+
+  setActiveTab(tab: GalleryTab): void {
+    this.activeTab.set(tab);
+  }
+
+  showSection(section: Exclude<GalleryTab, 'all'>): boolean {
+    const current = this.activeTab();
+    return current === 'all' || current === section;
   }
 
   ngOnInit(): void {
@@ -117,11 +129,15 @@ export class GalleryComponent implements OnInit, OnDestroy {
 @Component({
   selector: 'app-photo-dialog',
   template: `
-    <div class="light-box-container">
+    <div
+      class="light-box-container"
+      (touchstart)="onTouchStart($event)"
+      (touchend)="onTouchEnd($event)"
+    >
       <div class="lightbox-overlay" (click)="close()"></div>
 
       <div class="lightbox-content">
-        <button class="close-btn" (click)="close()">
+        <button class="close-btn" aria-label="Close lightbox" (click)="close()">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
             <path
               d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
@@ -130,7 +146,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
         </button>
 
         @if (data.images.length > 1) {
-          <button class="nav-btn prev" (click)="prev()">
+          <button class="nav-btn prev" aria-label="Previous photo" (click)="prev()">
             <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor">
               <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
             </svg>
@@ -152,7 +168,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
         </div>
 
         @if (data.images.length > 1) {
-          <button class="nav-btn next" (click)="next()">
+          <button class="nav-btn next" aria-label="Next photo" (click)="next()">
             <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor">
               <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
             </svg>
@@ -298,6 +314,38 @@ export class GalleryComponent implements OnInit, OnDestroy {
         font-size: 1rem;
         letter-spacing: 2px;
       }
+      @media (max-width: 600px) {
+        .lightbox-content {
+          padding: 0.75rem;
+        }
+        .image-wrapper {
+          min-width: 80vw;
+          min-height: 40vh;
+        }
+        .lightbox-img {
+          max-width: 96vw;
+          max-height: 78vh;
+        }
+        .close-btn {
+          top: 1rem;
+          right: 1rem;
+          width: 42px;
+          height: 42px;
+        }
+        .nav-btn {
+          width: 40px;
+          height: 68px;
+          background: rgba(255, 255, 255, 0.08);
+        }
+        .nav-btn svg {
+          width: 32px;
+          height: 32px;
+        }
+        .lightbox-footer {
+          bottom: 1.25rem;
+          font-size: 0.9rem;
+        }
+      }
     `,
   ],
   standalone: false,
@@ -305,6 +353,8 @@ export class GalleryComponent implements OnInit, OnDestroy {
 export class PhotoDialog {
   currentIndex: number;
   isImageLoaded = false;
+  private touchStartX = 0;
+  private touchStartY = 0;
 
   constructor(
     public dialogRef: MatDialogRef<PhotoDialog>,
@@ -324,15 +374,46 @@ export class PhotoDialog {
   }
 
   next(): void {
+    if (this.data.images.length <= 1) {
+      return;
+    }
     this.isImageLoaded = false;
     this.currentIndex = (this.currentIndex + 1) % this.data.images.length;
     this.preloadAdjacent();
   }
 
   prev(): void {
+    if (this.data.images.length <= 1) {
+      return;
+    }
     this.isImageLoaded = false;
     this.currentIndex = (this.currentIndex - 1 + this.data.images.length) % this.data.images.length;
     this.preloadAdjacent();
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    const touch = event.changedTouches?.[0];
+    if (!touch) {
+      return;
+    }
+    this.touchStartX = touch.clientX;
+    this.touchStartY = touch.clientY;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    const touch = event.changedTouches?.[0];
+    if (!touch || this.data.images.length <= 1) {
+      return;
+    }
+    const deltaX = touch.clientX - this.touchStartX;
+    const deltaY = touch.clientY - this.touchStartY;
+    if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) {
+        this.next();
+      } else {
+        this.prev();
+      }
+    }
   }
 
   private preloadAdjacent(): void {

@@ -86,62 +86,119 @@
     </div>
   </section>
 
-  <!-- Main Masonry Grid (Storage folder: stories/) -->
-  <div class="gallery-wrapper">
-    <div class="section-header">
-      <h2 class="featured-title">Visual Stories</h2>
-      <div class="line-accent"></div>
-    </div>
-    <div class="masonry-grid">
-      @if (isLoading()) {
-        @for (height of masonrySkeletonHeights; track $index) {
-          <div
-            class="photo-item skeleton-card skeleton-shimmer"
-            [style.height.px]="height"
-            aria-hidden="true"
-          ></div>
-        }
-      } @else {
-        @for (item of cardsimgList; track $index) {
-          <div
-            class="photo-item"
-            [class.skeleton-shimmer]="!isImageLoaded('masonry-' + $index)"
-            [class.loading-skeleton]="!isImageLoaded('masonry-' + $index)"
-          >
-            <img
-              [src]="item.url"
-              draggable="false"
-              loading="lazy"
-              decoding="async"
-              [alt]="item.des || 'Photography Piece'"
-              (load)="onImageLoad('masonry-' + $index)"
-              (error)="onImageLoad('masonry-' + $index)"
-              [class.loaded]="isImageLoaded('masonry-' + $index)"
-            />
+  <!-- Mobile Category Filter Pills -->
+  <nav class="gallery-filter-bar" aria-label="Gallery sections">
+    <button
+      type="button"
+      class="filter-pill"
+      [class.active]="activeTab() === 'all'"
+      (click)="setActiveTab('all')"
+    >
+      All
+    </button>
+    <button
+      type="button"
+      class="filter-pill"
+      [class.active]="activeTab() === 'stories'"
+      (click)="setActiveTab('stories')"
+    >
+      Stories
+    </button>
+    @if (imageList.length > 0) {
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeTab() === 'frames'"
+        (click)="setActiveTab('frames')"
+      >
+        Frames
+      </button>
+    }
+    @if (tilesImgList.length > 0) {
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeTab() === 'moments'"
+        (click)="setActiveTab('moments')"
+      >
+        Moments
+      </button>
+    }
+  </nav>
 
-            <div class="photo-overlay">
-              <div class="action-buttons">
-                <button class="btn-icon" matTooltip="View Details" (click)="viewPhoto($index)">
-                  <mat-icon>fullscreen</mat-icon>
-                </button>
-                <button
-                  class="btn-icon"
-                  [class.liked]="item.color === 'warn'"
-                  [matTooltip]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
-                  (click)="changeColor(item.url)"
-                >
-                  <mat-icon>favorite</mat-icon>
-                </button>
+  <!-- Main Masonry Grid (Storage folder: stories/) -->
+  @if (showSection('stories')) {
+    <div class="gallery-wrapper">
+      <div class="section-header">
+        <h2 class="featured-title">Visual Stories</h2>
+        <div class="line-accent"></div>
+      </div>
+      <div class="masonry-grid">
+        @if (isLoading()) {
+          @for (height of masonrySkeletonHeights; track $index) {
+            <div
+              class="photo-item skeleton-card skeleton-shimmer"
+              [style.height.px]="height"
+              aria-hidden="true"
+            ></div>
+          }
+        } @else {
+          @for (item of cardsimgList; track $index) {
+            <div
+              class="photo-item clickable-item"
+              [class.skeleton-shimmer]="!isImageLoaded('masonry-' + $index)"
+              [class.loading-skeleton]="!isImageLoaded('masonry-' + $index)"
+              (click)="viewPhoto($index)"
+            >
+              <img
+                [src]="item.url"
+                draggable="false"
+                loading="lazy"
+                decoding="async"
+                [alt]="item.des || 'Photography Piece'"
+                (load)="onImageLoad('masonry-' + $index)"
+                (error)="onImageLoad('masonry-' + $index)"
+                [class.loaded]="isImageLoaded('masonry-' + $index)"
+              />
+
+              <button
+                type="button"
+                class="mobile-fav-btn"
+                [class.liked]="item.color === 'warn'"
+                [attr.aria-label]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
+                (click)="$event.stopPropagation(); changeColor(item.url)"
+              >
+                <mat-icon>favorite</mat-icon>
+              </button>
+
+              <div class="photo-overlay">
+                <div class="action-buttons">
+                  <button
+                    class="btn-icon"
+                    matTooltip="View Details"
+                    (click)="$event.stopPropagation(); viewPhoto($index)"
+                  >
+                    <mat-icon>fullscreen</mat-icon>
+                  </button>
+                  <button
+                    class="btn-icon"
+                    [class.liked]="item.color === 'warn'"
+                    [matTooltip]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
+                    (click)="$event.stopPropagation(); changeColor(item.url)"
+                  >
+                    <mat-icon>favorite</mat-icon>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          }
         }
-      }
+      </div>
     </div>
-  </div>
+  }
 
   <!-- Frames Section (Storage folder: frames/) -->
-  @if (imageList.length > 0) {
+  @if (showSection('frames') && imageList.length > 0) {
     <section class="gallery-wrapper">
       <div class="section-header">
         <h2 class="featured-title">Frames</h2>
@@ -183,7 +240,7 @@
   }
 
   <!-- Tiles Grid Section (Storage folder: moments/) -->
-  @if (tilesImgList.length > 0) {
+  @if (showSection('moments') && tilesImgList.length > 0) {
     <section class="gallery-wrapper">
       <div class="section-header">
         <h2 class="featured-title">Moments</h2>

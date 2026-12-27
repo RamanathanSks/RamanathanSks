@@ -269,19 +269,58 @@ main {
 
 /* Responsive */
 @media (max-width: 600px) {
+  mat-sidenav {
+    width: min(260px, 80vw);
+  }
+
   .toolbar {
+    height: 60px;
     padding: 0 0.5rem;
   }
 
+  main {
+    padding-top: 60px;
+  }
+
+  mat-progress-bar {
+    top: 60px;
+  }
+
+  .title-link {
+    min-width: 110px;
+    height: 40px;
+  }
+
   .titleimg {
-    height: 80px;
+    height: 48px;
   }
 
   .footer {
     padding: 2rem 1rem;
   }
 
+  .footCon {
+    margin-bottom: 1rem;
+  }
+
+  .footTxt {
+    font-size: 1.15rem;
+  }
+
   .social-links {
-    gap: 1rem;
+    gap: 1.15rem;
+  }
+
+  .social-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  #myBtn {
+    width: 44px;
+    height: 44px;
+    bottom: 20px;
+    right: 16px;
+    border-radius: 12px;
   }
 }

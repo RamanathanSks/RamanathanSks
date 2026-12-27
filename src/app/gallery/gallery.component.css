@@ -146,7 +146,8 @@
 
 @media (max-width: 500px) {
     .masonry-grid {
-        column-count: 1;
+        column-count: 2;
+        column-gap: 0.625rem;
     }
 }
 
@@ -454,12 +455,169 @@
     filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
 }
 
-@media (max-width: 768px) {
-    .carousel-item {
-        height: 50vh;
+/* Mobile Filter Pills & Touch Favorite */
+.gallery-filter-bar,
+.mobile-fav-btn {
+    display: none;
+}
+
+@media (hover: none) {
+    .photo-overlay {
+        display: none;
     }
-    
+    .mobile-fav-btn {
+        display: flex;
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        z-index: 2;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(12, 12, 12, 0.65);
+        backdrop-filter: blur(8px);
+        color: #fff;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        transition: transform var(--duration-fast) var(--ease-fluid);
+    }
+    .mobile-fav-btn mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+    }
+    .mobile-fav-btn.liked {
+        color: #ff4d4d;
+    }
+    .mobile-fav-btn:active {
+        transform: scale(0.9);
+    }
+    .carousel-control-prev,
+    .carousel-control-next {
+        opacity: 0.75;
+    }
+}
+
+@media (max-width: 768px) {
+    .gallery-hero {
+        height: 42vh;
+        min-height: 250px;
+        max-height: 360px;
+    }
+    .hero-img-bg {
+        width: 190px;
+        height: 240px;
+        border-radius: 14px;
+    }
+    .bg-1 { transform: translateX(-110px) rotate(-10deg); }
+    .bg-3 { transform: translateX(110px) rotate(10deg); }
+    .hero-subtitle {
+        font-size: 0.85rem;
+        letter-spacing: 3px;
+    }
+    .featured-section {
+        padding: 2.25rem 0 1.5rem;
+    }
+    .featured-header {
+        padding: 0 1rem;
+        margin-bottom: 0.75rem;
+    }
+    .featured-title {
+        font-size: 1.5rem;
+    }
+    .featured-carousel {
+        gap: 0.875rem;
+        padding: 0.5rem 1rem 1rem;
+        scroll-snap-type: x mandatory;
+        scroll-padding-left: 1rem;
+    }
+    .featured-item {
+        flex: 0 0 80vw;
+        min-width: 240px;
+        border-radius: 14px;
+        scroll-snap-align: start;
+    }
+    .gallery-filter-bar {
+        display: flex;
+        position: sticky;
+        top: 60px;
+        z-index: 20;
+        gap: 0.5rem;
+        padding: 0.65rem 1rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: rgba(8, 8, 8, 0.82);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gallery-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+    .filter-pill {
+        flex: 0 0 auto;
+        padding: 7px 16px;
+        border-radius: 100px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.05);
+        color: #bbb;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+            background-color var(--duration-fast) var(--ease-fluid),
+            color var(--duration-fast) var(--ease-fluid),
+            border-color var(--duration-fast) var(--ease-fluid),
+            transform var(--duration-fast) var(--ease-fluid);
+    }
+    .filter-pill.active {
+        background: #fff;
+        color: #000;
+        border-color: #fff;
+    }
+    .filter-pill:active {
+        transform: scale(0.95);
+    }
+    .gallery-wrapper {
+        padding: 1.5rem 0.75rem;
+    }
+    .section-header {
+        margin-bottom: 1rem;
+        padding: 0 0.25rem;
+    }
+    .photo-item {
+        margin-bottom: 0.625rem;
+        border-radius: 10px;
+    }
+    .photo-item.loading-skeleton {
+        min-height: 160px;
+    }
+    .bottom-carousel-section {
+        padding: 2.25rem 0.875rem;
+    }
+    .carousel-item {
+        height: 38vh;
+        min-height: 230px;
+    }
     #galleryCarousel {
-        border-radius: 15px;
+        border-radius: 16px;
+    }
+    .carousel-indicators {
+        bottom: 14px;
+    }
+    .carousel-indicators button {
+        width: 8px;
+        height: 8px;
+        margin: 0 5px;
+    }
+    .social-footer {
+        padding: 3rem 1.25rem;
+    }
+    .social-footer h1 {
+        font-size: 2rem;
     }
 }
