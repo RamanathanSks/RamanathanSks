@@ -44,55 +44,40 @@
     </mat-sidenav>
 
     <mat-sidenav-content>
-      <!-- Ultra-Minimal Full-Width Dark Glass Toolbar -->
+      <!-- Toolbar -->
       <mat-toolbar class="toolbar" [class.toolbar-hidden]="!offsetFlag">
-        <div class="toolbar-inner">
-          <button
-            mat-icon-button
-            class="toolbar-icon-btn mobile-menu-btn"
-            aria-label="Open navigation menu"
-            (click)="sidenav.toggle()"
-          >
-            <mat-icon>menu</mat-icon>
-          </button>
+        <button
+          mat-icon-button
+          class="toolbar-icon-btn"
+          aria-label="Open navigation menu"
+          (click)="sidenav.toggle()"
+          (mouseenter)="sidenav.open()"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
 
-          <div class="titlediv">
-            <a routerLink="/Home" class="title-link" [class.skeleton-shimmer]="!isLogoLoaded">
-              <img
-                class="titleimg"
-                [class.loaded]="isLogoLoaded"
-                (load)="onLogoLoad()"
-                (error)="onLogoLoad()"
-                [src]="logoUrl"
-                alt="RAMANATHAN"
-                draggable="false"
-              />
-            </a>
-          </div>
-
-          <nav class="desktop-nav" aria-label="Primary navigation">
-            <a
-              class="nav-link"
-              routerLink="/Home"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: true }"
-            >
-              Home
-            </a>
-            <a class="nav-link" routerLink="/Gallery" routerLinkActive="active">Gallery</a>
-            <a class="nav-link" routerLink="/About" routerLinkActive="active">About</a>
-            <button type="button" class="nav-link" (click)="Connect()">Contact</button>
-          </nav>
-
-          <button
-            mat-icon-button
-            class="toolbar-icon-btn"
-            aria-label="More options"
-            [matMenuTriggerFor]="menu"
-          >
-            <mat-icon>more_vert</mat-icon>
-          </button>
+        <div class="titlediv">
+          <a routerLink="/Home" class="title-link" [class.skeleton-shimmer]="!isLogoLoaded">
+            <img
+              class="titleimg"
+              [class.loaded]="isLogoLoaded"
+              (load)="onLogoLoad()"
+              (error)="onLogoLoad()"
+              [src]="logoUrl"
+              alt="RAMANATHAN"
+              draggable="false"
+            />
+          </a>
         </div>
+
+        <button
+          mat-icon-button
+          class="toolbar-icon-btn"
+          aria-label="More options"
+          [matMenuTriggerFor]="menu"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
       </mat-toolbar>
 
       <mat-menu #menu="matMenu">
