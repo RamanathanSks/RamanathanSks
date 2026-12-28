@@ -7,7 +7,7 @@ export const environment = {
   CODE_URL: 'https://github.com/RamanathanSks/RamanathanSks',
   ISSUE_URL: 'https://github.com/RamanathanSks/RamanathanSks/issues',
   INSTAGRAM_URL: 'https://www.instagram.com/ramanathan_sks/',
-  TWITTER_URL: 'https://twitter.com/ramanathan_sks',
+  TWITTER_URL: 'https://x.com/SksRamanathan',
   FACEBOOK_URL: 'https://www.facebook.com/ramakiphotograph',
   FHPIX_URL: 'https://500px.com/p/ramanathansks',
   NFT_URL: 'https://opensea.io/RamAki',
