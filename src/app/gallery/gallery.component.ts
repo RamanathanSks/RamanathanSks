@@ -6,7 +6,7 @@ import { ImageserviceService } from '../imageservice.service';
 import { CARDS, GALLERY, IMAGELST, TILES } from '../Model/interface';
 import { environment } from 'src/environments/environment.prod';
 
-export type GalleryTab = 'all' | 'stories' | 'frames' | 'moments';
+export type GalleryTab = 'all' | 'stories' | 'frames' | 'moments' | 'favorites';
 
 @Component({
   selector: 'app-gallery',
@@ -21,6 +21,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
   tilesImgList: TILES[] = [];
   isLoading = signal(true);
   activeTab = signal<GalleryTab>('all');
+  activeSlide = signal(0);
   readonly featuredSkeletons = [0, 1, 2, 3];
   readonly masonrySkeletonHeights = [260, 340, 220, 300, 320, 240, 280, 360];
 
@@ -30,6 +31,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
 
   loadedImages: Set<string> = new Set();
   private dataSub?: Subscription;
+  private carouselTimer?: ReturnType<typeof setInterval>;
 
   constructor(
     private imgser: ImageserviceService,
@@ -39,13 +41,59 @@ export class GalleryComponent implements OnInit, OnDestroy {
     this.title.setTitle('Gallery | Ramanathan');
   }
 
+  get displayedStories(): CARDS[] {
+    if (this.activeTab() === 'favorites') {
+      return this.cardsimgList.filter((item) => item.color === 'warn');
+    }
+    return this.cardsimgList;
+  }
+
+  get favoriteCount(): number {
+    return this.cardsimgList.filter((item) => item.color === 'warn').length;
+  }
+
   setActiveTab(tab: GalleryTab): void {
     this.activeTab.set(tab);
   }
 
-  showSection(section: Exclude<GalleryTab, 'all'>): boolean {
+  showSection(section: 'stories' | 'frames' | 'moments'): boolean {
     const current = this.activeTab();
+    if (current === 'favorites') {
+      return section === 'stories';
+    }
     return current === 'all' || current === section;
+  }
+
+  nextSlide(): void {
+    const len = this.topBackgroundImages.length;
+    if (len > 1) {
+      this.activeSlide.update((i) => (i + 1) % len);
+    }
+  }
+
+  prevSlide(): void {
+    const len = this.topBackgroundImages.length;
+    if (len > 1) {
+      this.activeSlide.update((i) => (i - 1 + len) % len);
+    }
+  }
+
+  goToSlide(index: number): void {
+    this.activeSlide.set(index);
+  }
+
+  pauseCarousel(): void {
+    if (this.carouselTimer) {
+      clearInterval(this.carouselTimer);
+      this.carouselTimer = undefined;
+    }
+  }
+
+  resumeCarousel(): void {
+    this.pauseCarousel();
+    if (this.topBackgroundImages.length > 1) {
+      this.carouselTimer = setInterval(() => this.nextSlide(), 4000);
+    }
   }
 
   ngOnInit(): void {
@@ -73,6 +121,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
           ...this.topBackgroundImages.slice(0, 3),
           ...this.carouselImgList.slice(0, 2).map((i) => i.url),
         ]);
+        this.resumeCarousel();
       },
       error: () => {
         this.isLoading.set(false);
@@ -109,6 +158,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.dataSub?.unsubscribe();
+    this.pauseCarousel();
   }
 
   viewPhoto(index = 0, images: { url: string }[] = this.cardsimgList): void {
@@ -402,12 +452,16 @@ export class PhotoDialog {
 
   onTouchEnd(event: TouchEvent): void {
     const touch = event.changedTouches?.[0];
-    if (!touch || this.data.images.length <= 1) {
+    if (!touch) {
       return;
     }
     const deltaX = touch.clientX - this.touchStartX;
     const deltaY = touch.clientY - this.touchStartY;
-    if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+    if (deltaY > 90 && Math.abs(deltaY) > Math.abs(deltaX)) {
+      this.close();
+      return;
+    }
+    if (this.data.images.length > 1 && Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
       if (deltaX < 0) {
         this.next();
       } else {
