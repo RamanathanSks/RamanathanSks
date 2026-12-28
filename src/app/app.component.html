@@ -44,76 +44,55 @@
     </mat-sidenav>
 
     <mat-sidenav-content>
-      <!-- SVG Optical Refraction Filter for Apple Liquid Glass -->
-      <svg class="liquid-glass-svg" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="apple-liquid-glass" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.012 0.025"
-              numOctaves="2"
-              seed="7"
-              result="noise"
-            />
-            <feGaussianBlur in="noise" stdDeviation="1.5" result="softNoise" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="softNoise"
-              scale="6"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
-
-      <!-- Apple Black Liquid Glass Floating Toolbar -->
-      <mat-toolbar class="toolbar liquid-glass-toolbar" [class.toolbar-hidden]="!offsetFlag">
-        <button
-          mat-icon-button
-          class="glass-icon-btn mobile-menu-btn"
-          aria-label="Open navigation menu"
-          (click)="sidenav.toggle()"
-        >
-          <mat-icon>menu</mat-icon>
-        </button>
-
-        <div class="titlediv">
-          <a routerLink="/Home" class="title-link" [class.skeleton-shimmer]="!isLogoLoaded">
-            <img
-              class="titleimg"
-              [class.loaded]="isLogoLoaded"
-              (load)="onLogoLoad()"
-              (error)="onLogoLoad()"
-              [src]="logoUrl"
-              alt="RAMANATHAN"
-              draggable="false"
-            />
-          </a>
-        </div>
-
-        <nav class="desktop-nav" aria-label="Primary navigation">
-          <a
-            class="nav-pill"
-            routerLink="/Home"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
+      <!-- Ultra-Minimal Full-Width Dark Glass Toolbar -->
+      <mat-toolbar class="toolbar" [class.toolbar-hidden]="!offsetFlag">
+        <div class="toolbar-inner">
+          <button
+            mat-icon-button
+            class="toolbar-icon-btn mobile-menu-btn"
+            aria-label="Open navigation menu"
+            (click)="sidenav.toggle()"
           >
-            Home
-          </a>
-          <a class="nav-pill" routerLink="/Gallery" routerLinkActive="active">Gallery</a>
-          <a class="nav-pill" routerLink="/About" routerLinkActive="active">About</a>
-          <button type="button" class="nav-pill" (click)="Connect()">Contact</button>
-        </nav>
+            <mat-icon>menu</mat-icon>
+          </button>
 
-        <button
-          mat-icon-button
-          class="glass-icon-btn"
-          aria-label="More options"
-          [matMenuTriggerFor]="menu"
-        >
-          <mat-icon>more_vert</mat-icon>
-        </button>
+          <div class="titlediv">
+            <a routerLink="/Home" class="title-link" [class.skeleton-shimmer]="!isLogoLoaded">
+              <img
+                class="titleimg"
+                [class.loaded]="isLogoLoaded"
+                (load)="onLogoLoad()"
+                (error)="onLogoLoad()"
+                [src]="logoUrl"
+                alt="RAMANATHAN"
+                draggable="false"
+              />
+            </a>
+          </div>
+
+          <nav class="desktop-nav" aria-label="Primary navigation">
+            <a
+              class="nav-link"
+              routerLink="/Home"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+            >
+              Home
+            </a>
+            <a class="nav-link" routerLink="/Gallery" routerLinkActive="active">Gallery</a>
+            <a class="nav-link" routerLink="/About" routerLinkActive="active">About</a>
+            <button type="button" class="nav-link" (click)="Connect()">Contact</button>
+          </nav>
+
+          <button
+            mat-icon-button
+            class="toolbar-icon-btn"
+            aria-label="More options"
+            [matMenuTriggerFor]="menu"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </div>
       </mat-toolbar>
 
       <mat-menu #menu="matMenu">

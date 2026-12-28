@@ -508,7 +508,7 @@
 /* Desktop & Mobile Filter Bar */
 .gallery-filter-bar {
     position: sticky;
-    top: 84px;
+    top: 74px;
     z-index: 20;
     display: flex;
     justify-content: center;
