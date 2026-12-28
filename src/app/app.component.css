@@ -94,11 +94,11 @@ mat-sidenav-content {
 }
 
 .titleimg {
-  height: 46px;
+  height: 80px;
   width: auto;
   object-fit: contain;
   mix-blend-mode: screen;
-  filter: brightness(1.25) contrast(1.15);
+  filter: brightness(1.2);
   opacity: 0;
   transition:
     transform var(--duration-base) var(--ease-fluid),
@@ -312,12 +312,12 @@ main {
   }
 
   .title-link {
-    min-width: 100px;
-    height: 38px;
+    min-width: 110px;
+    height: 40px;
   }
 
   .titleimg {
-    height: 38px;
+    height: 48px;
   }
 
   .footer {
