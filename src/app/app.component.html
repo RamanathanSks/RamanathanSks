@@ -80,18 +80,14 @@
         </button>
       </mat-toolbar>
 
-      <mat-menu #menu="matMenu">
-        <a [href]="codeurl" target="_blank">
-          <button mat-menu-item>
-            <mat-icon>code</mat-icon>
-            <span>Source Code</span>
-          </button>
+      <mat-menu #menu="matMenu" panelClass="dark-glass-menu">
+        <a mat-menu-item [href]="codeurl" target="_blank" rel="noopener noreferrer">
+          <mat-icon>code</mat-icon>
+          <span>Source Code</span>
         </a>
-        <a [href]="issueurl" target="_blank">
-          <button mat-menu-item>
-            <mat-icon>bug_report</mat-icon>
-            <span>Report Issue</span>
-          </button>
+        <a mat-menu-item [href]="issueurl" target="_blank" rel="noopener noreferrer">
+          <mat-icon>bug_report</mat-icon>
+          <span>Report Issue</span>
         </a>
       </mat-menu>
 
