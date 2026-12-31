@@ -64,4 +64,23 @@ describe('AppComponent', () => {
       maxWidth: '92vw',
     });
   });
+
+  it('should block contextmenu only on IMG elements', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+
+    const imgEvent = {
+      target: { tagName: 'IMG' },
+      preventDefault: vi.fn(),
+    } as unknown as Event;
+    app.onRightClick(imgEvent);
+    expect(imgEvent.preventDefault).toHaveBeenCalledTimes(1);
+
+    const linkEvent = {
+      target: { tagName: 'A' },
+      preventDefault: vi.fn(),
+    } as unknown as Event;
+    app.onRightClick(linkEvent);
+    expect(linkEvent.preventDefault).not.toHaveBeenCalled();
+  });
 });

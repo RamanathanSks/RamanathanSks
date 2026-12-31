@@ -382,7 +382,7 @@
         transform: scale(1);
     }
 }
-/* Bottom Carousel Section */
+/* Native Crossfade Carousel Section */
 .bottom-carousel-section {
     padding: 6rem 2rem;
     background: #000;
@@ -391,77 +391,201 @@
     align-items: center;
 }
 
-#galleryCarousel {
+.native-carousel {
+    position: relative;
     width: 100%;
     max-width: 1200px;
+    height: 70vh;
     border-radius: 30px;
     overflow: hidden;
+    background: #111;
     box-shadow: 0 30px 60px rgba(0,0,0,0.5);
 }
 
-.carousel-item {
-    height: 70vh;
-    background: #111;
-}
-
-.carousel-item img {
+.native-carousel-track {
+    position: relative;
     width: 100%;
     height: 100%;
+}
+
+.native-carousel-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.7s var(--ease-fluid, ease);
+}
+
+.native-carousel-slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+.native-carousel-slide img {
+    width: 100%;
+    height: 100%;
+    display: block;
     object-fit: cover;
-    filter: brightness(0.8);
+    filter: brightness(0.84);
     opacity: 0;
     transition: opacity 0.45s ease;
 }
 
-.carousel-item img.loaded {
+.native-carousel-slide img.loaded {
     opacity: 1;
 }
 
-.carousel-indicators {
-    bottom: 30px;
+.native-carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(10, 10, 14, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s ease, background 0.25s ease, transform 0.25s ease;
 }
 
-.carousel-indicators button {
-    width: 12px;
-    height: 12px;
+.native-carousel:hover .native-carousel-btn {
+    opacity: 1;
+}
+
+.native-carousel-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-50%) scale(1.06);
+}
+
+.native-carousel-btn.prev {
+    left: 20px;
+}
+
+.native-carousel-btn.next {
+    right: 20px;
+}
+
+.native-carousel-dots {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(10, 10, 14, 0.48);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.carousel-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
     border-radius: 50%;
-    margin: 0 8px;
-    background-color: rgba(255,255,255,0.3);
     border: none;
+    background: rgba(255, 255, 255, 0.32);
+    cursor: pointer;
     transition: all 0.3s ease;
 }
 
-.carousel-indicators .active {
-    background-color: #fff;
+.carousel-dot.active {
+    background: #fff;
     transform: scale(1.3);
 }
 
-.carousel-control-prev,
-.carousel-control-next {
-    width: 10%;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+/* Desktop & Mobile Filter Bar */
+.gallery-filter-bar {
+    position: sticky;
+    top: 74px;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.75rem 1.25rem;
+    margin: 2rem auto 0;
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    border-radius: 999px;
+    background: rgba(12, 12, 16, 0.72);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
-#galleryCarousel:hover .carousel-control-prev,
-#galleryCarousel:hover .carousel-control-next {
-    opacity: 1;
+.filter-pill {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    color: rgba(255, 255, 255, 0.74);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.45rem 1.05rem;
+    cursor: pointer;
+    transition: all 0.25s var(--ease-fluid, ease);
 }
 
-.carousel-control-prev-icon,
-.carousel-control-next-icon {
-    width: 3rem;
-    height: 3rem;
-    filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
+.filter-pill:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
 }
 
-/* Mobile Filter Pills & Touch Favorite */
-.gallery-filter-bar,
+.filter-pill.active {
+    color: #0d0d0d;
+    background: #fff;
+    border-color: #fff;
+}
+
+.filter-pill.fav-pill.active {
+    color: #fff;
+    background: #e11d48;
+    border-color: #e11d48;
+}
+
+.empty-favorites {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 4rem 1.5rem;
+    text-align: center;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #9a9a9a;
+}
+
+.empty-favorites mat-icon {
+    font-size: 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: rgba(255, 255, 255, 0.35);
+}
+
 .mobile-fav-btn {
     display: none;
 }
 
 @media (hover: none) {
+    .native-carousel-btn {
+        opacity: 0.85;
+    }
     .photo-overlay {
         display: none;
     }
@@ -599,20 +723,29 @@
     .bottom-carousel-section {
         padding: 2.25rem 0.875rem;
     }
-    .carousel-item {
+    .native-carousel {
         height: 38vh;
         min-height: 230px;
-    }
-    #galleryCarousel {
         border-radius: 16px;
     }
-    .carousel-indicators {
-        bottom: 14px;
+    .native-carousel-btn {
+        width: 38px;
+        height: 38px;
     }
-    .carousel-indicators button {
+    .native-carousel-btn.prev {
+        left: 10px;
+    }
+    .native-carousel-btn.next {
+        right: 10px;
+    }
+    .native-carousel-dots {
+        bottom: 12px;
+        gap: 8px;
+        padding: 6px 10px;
+    }
+    .carousel-dot {
         width: 8px;
         height: 8px;
-        margin: 0 5px;
     }
     .social-footer {
         padding: 3rem 1.25rem;

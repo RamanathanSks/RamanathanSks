@@ -9,9 +9,9 @@ html {
 }
 
 :host {
-  --toolbar-bg: rgba(39, 39, 39, 0.4);
+  --toolbar-bg: rgba(10, 10, 12, 0.78);
   --footer-bg: rgba(15, 15, 15, 0.692);
-  --toolbar-blur: blur(10px) contrast(100%) saturate(100%) brightness(100%);
+  --toolbar-blur: blur(20px) saturate(150%);
   --footer-blur: blur(10px);
   --text-primary: #ffffff;
   --text-secondary: #aaaaaa;
@@ -42,25 +42,38 @@ mat-sidenav-content {
   top: 0;
   left: 0;
   right: 0;
+  width: 100%;
   z-index: 1000;
   height: 70px;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: var(--toolbar-bg) !important;
   backdrop-filter: var(--toolbar-blur);
   -webkit-backdrop-filter: var(--toolbar-blur);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  justify-content: space-between;
-  padding: 0 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   transition:
     transform var(--duration-base) var(--ease-fluid),
-    opacity var(--duration-base) var(--ease-fluid),
-    background-color var(--duration-base) ease;
+    opacity var(--duration-base) var(--ease-fluid);
 }
 
 .toolbar.toolbar-hidden {
   transform: translateY(-100%);
   opacity: 0;
   pointer-events: none;
+}
+
+.toolbar-icon-btn {
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition:
+    color var(--duration-fast) var(--ease-fluid),
+    background-color var(--duration-fast) var(--ease-fluid) !important;
+}
+
+.toolbar-icon-btn:hover {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 .titlediv {
@@ -84,6 +97,7 @@ mat-sidenav-content {
   height: 80px;
   width: auto;
   object-fit: contain;
+  mix-blend-mode: screen;
   filter: brightness(1.2);
   opacity: 0;
   transition:
@@ -267,10 +281,10 @@ mat-sidenav-content {
 /* Loader */
 mat-progress-bar {
   position: fixed;
-  top: 70px;
+  top: 0;
   left: 0;
   right: 0;
-  z-index: 999;
+  z-index: 1002;
 }
 
 /* Main Content Area */
@@ -295,10 +309,6 @@ main {
 
   main {
     padding-top: 60px;
-  }
-
-  mat-progress-bar {
-    top: 60px;
   }
 
   .title-link {
