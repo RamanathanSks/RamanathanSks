@@ -78,7 +78,7 @@ describe('GalleryComponent', () => {
     expect(component.cardsimgList[0].likeCnt).toBe(5);
   });
 
-  it('should filter gallery sections using activeTab', () => {
+  it('should filter gallery sections including favorites tab', () => {
     expect(component.activeTab()).toBe('all');
     expect(component.showSection('stories')).toBe(true);
     expect(component.showSection('frames')).toBe(true);
@@ -88,9 +88,15 @@ describe('GalleryComponent', () => {
     expect(component.showSection('stories')).toBe(false);
     expect(component.showSection('frames')).toBe(true);
     expect(component.showSection('moments')).toBe(false);
+
+    component.setActiveTab('favorites');
+    expect(component.displayedStories.length).toBe(0);
+    component.changeColor('https://example.com/card1.jpg');
+    expect(component.displayedStories.length).toBe(1);
+    expect(component.favoriteCount).toBe(1);
   });
 
-  it('should navigate PhotoDialog on horizontal touch swipe', () => {
+  it('should navigate PhotoDialog on horizontal swipe and close on swipe down', () => {
     const dialogRef = { close: vi.fn() } as unknown as MatDialogRef<PhotoDialog>;
     const dialog = new PhotoDialog(
       dialogRef,
@@ -108,5 +114,9 @@ describe('GalleryComponent', () => {
     dialog.onTouchStart({ changedTouches: [{ clientX: 100, clientY: 100 }] } as unknown as TouchEvent);
     dialog.onTouchEnd({ changedTouches: [{ clientX: 190, clientY: 102 }] } as unknown as TouchEvent);
     expect(dialog.currentIndex).toBe(0);
+
+    dialog.onTouchStart({ changedTouches: [{ clientX: 150, clientY: 100 }] } as unknown as TouchEvent);
+    dialog.onTouchEnd({ changedTouches: [{ clientX: 155, clientY: 220 }] } as unknown as TouchEvent);
+    expect(dialogRef.close).toHaveBeenCalledTimes(1);
   });
 });
