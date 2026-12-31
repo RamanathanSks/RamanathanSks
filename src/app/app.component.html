@@ -45,10 +45,9 @@
 
     <mat-sidenav-content>
       <!-- Toolbar -->
-      <mat-toolbar class="toolbar" [class.toolbar-hidden]="!offsetFlag">
+      <mat-toolbar class="toolbar mat-elevation-z6" [class.toolbar-hidden]="!offsetFlag">
         <button
           mat-icon-button
-          class="toolbar-icon-btn"
           aria-label="Open navigation menu"
           (click)="sidenav.toggle()"
           (mouseenter)="sidenav.open()"
@@ -57,7 +56,7 @@
         </button>
 
         <div class="titlediv">
-          <a routerLink="/Home" class="title-link" [class.skeleton-shimmer]="!isLogoLoaded">
+          <a routerLink="" class="title-link" [class.skeleton-shimmer]="!isLogoLoaded">
             <img
               class="titleimg"
               [class.loaded]="isLogoLoaded"
@@ -70,24 +69,23 @@
           </a>
         </div>
 
-        <button
-          mat-icon-button
-          class="toolbar-icon-btn"
-          aria-label="More options"
-          [matMenuTriggerFor]="menu"
-        >
+        <button mat-icon-button aria-label="More options" [matMenuTriggerFor]="menu">
           <mat-icon>more_vert</mat-icon>
         </button>
       </mat-toolbar>
 
-      <mat-menu #menu="matMenu" panelClass="dark-glass-menu">
-        <a mat-menu-item [href]="codeurl" target="_blank" rel="noopener noreferrer">
-          <mat-icon>code</mat-icon>
-          <span>Source Code</span>
+      <mat-menu #menu="matMenu">
+        <a [href]="codeurl" target="_blank">
+          <button mat-menu-item>
+            <mat-icon>code</mat-icon>
+            <span>Source Code</span>
+          </button>
         </a>
-        <a mat-menu-item [href]="issueurl" target="_blank" rel="noopener noreferrer">
-          <mat-icon>bug_report</mat-icon>
-          <span>Report Issue</span>
+        <a [href]="issueurl" target="_blank">
+          <button mat-menu-item>
+            <mat-icon>bug_report</mat-icon>
+            <span>Report Issue</span>
+          </button>
         </a>
       </mat-menu>
 
