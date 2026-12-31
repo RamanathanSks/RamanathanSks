@@ -124,76 +124,97 @@
         Moments
       </button>
     }
+    <button
+      type="button"
+      class="filter-pill fav-pill"
+      [class.active]="activeTab() === 'favorites'"
+      (click)="setActiveTab('favorites')"
+    >
+      ♥ Favorites@if (favoriteCount > 0) { ({{ favoriteCount }}) }
+    </button>
   </nav>
 
   <!-- Main Masonry Grid (Storage folder: stories/) -->
   @if (showSection('stories')) {
     <div class="gallery-wrapper">
       <div class="section-header">
-        <h2 class="featured-title">Visual Stories</h2>
+        <h2 class="featured-title">
+          {{ activeTab() === 'favorites' ? 'Your Favorites' : 'Visual Stories' }}
+        </h2>
         <div class="line-accent"></div>
       </div>
-      <div class="masonry-grid">
-        @if (isLoading()) {
-          @for (height of masonrySkeletonHeights; track $index) {
-            <div
-              class="photo-item skeleton-card skeleton-shimmer"
-              [style.height.px]="height"
-              aria-hidden="true"
-            ></div>
-          }
-        } @else {
-          @for (item of cardsimgList; track $index) {
-            <div
-              class="photo-item clickable-item"
-              [class.skeleton-shimmer]="!isImageLoaded('masonry-' + $index)"
-              [class.loading-skeleton]="!isImageLoaded('masonry-' + $index)"
-              (click)="viewPhoto($index)"
-            >
-              <img
-                [src]="item.url"
-                draggable="false"
-                loading="lazy"
-                decoding="async"
-                [alt]="item.des || 'Photography Piece'"
-                (load)="onImageLoad('masonry-' + $index)"
-                (error)="onImageLoad('masonry-' + $index)"
-                [class.loaded]="isImageLoaded('masonry-' + $index)"
-              />
 
-              <button
-                type="button"
-                class="mobile-fav-btn"
-                [class.liked]="item.color === 'warn'"
-                [attr.aria-label]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
-                (click)="$event.stopPropagation(); changeColor(item.url)"
+      @if (activeTab() === 'favorites' && displayedStories.length === 0) {
+        <div class="empty-favorites">
+          <mat-icon>favorite_border</mat-icon>
+          <p>Tap the heart on any photo in Visual Stories to save your favorites here.</p>
+          <button type="button" class="filter-pill active" (click)="setActiveTab('all')">
+            Browse All Photos
+          </button>
+        </div>
+      } @else {
+        <div class="masonry-grid">
+          @if (isLoading()) {
+            @for (height of masonrySkeletonHeights; track $index) {
+              <div
+                class="photo-item skeleton-card skeleton-shimmer"
+                [style.height.px]="height"
+                aria-hidden="true"
+              ></div>
+            }
+          } @else {
+            @for (item of displayedStories; track item.url) {
+              <div
+                class="photo-item clickable-item"
+                [class.skeleton-shimmer]="!isImageLoaded('masonry-' + item.url)"
+                [class.loading-skeleton]="!isImageLoaded('masonry-' + item.url)"
+                (click)="viewPhoto($index, displayedStories)"
               >
-                <mat-icon>favorite</mat-icon>
-              </button>
+                <img
+                  [src]="item.url"
+                  draggable="false"
+                  loading="lazy"
+                  decoding="async"
+                  [alt]="item.des || 'Photography Piece'"
+                  (load)="onImageLoad('masonry-' + item.url)"
+                  (error)="onImageLoad('masonry-' + item.url)"
+                  [class.loaded]="isImageLoaded('masonry-' + item.url)"
+                />
 
-              <div class="photo-overlay">
-                <div class="action-buttons">
-                  <button
-                    class="btn-icon"
-                    matTooltip="View Details"
-                    (click)="$event.stopPropagation(); viewPhoto($index)"
-                  >
-                    <mat-icon>fullscreen</mat-icon>
-                  </button>
-                  <button
-                    class="btn-icon"
-                    [class.liked]="item.color === 'warn'"
-                    [matTooltip]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
-                    (click)="$event.stopPropagation(); changeColor(item.url)"
-                  >
-                    <mat-icon>favorite</mat-icon>
-                  </button>
+                <button
+                  type="button"
+                  class="mobile-fav-btn"
+                  [class.liked]="item.color === 'warn'"
+                  [attr.aria-label]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
+                  (click)="$event.stopPropagation(); changeColor(item.url)"
+                >
+                  <mat-icon>favorite</mat-icon>
+                </button>
+
+                <div class="photo-overlay">
+                  <div class="action-buttons">
+                    <button
+                      class="btn-icon"
+                      matTooltip="View Details"
+                      (click)="$event.stopPropagation(); viewPhoto($index, displayedStories)"
+                    >
+                      <mat-icon>fullscreen</mat-icon>
+                    </button>
+                    <button
+                      class="btn-icon"
+                      [class.liked]="item.color === 'warn'"
+                      [matTooltip]="item.color === 'warn' ? 'Unfavorite' : 'Favorite'"
+                      (click)="$event.stopPropagation(); changeColor(item.url)"
+                    >
+                      <mat-icon>favorite</mat-icon>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            }
           }
-        }
-      </div>
+        </div>
+      }
     </div>
   }
 
@@ -281,35 +302,26 @@
     </section>
   }
 
-  <!-- Dynamic Smooth Carousel Section (Storage folder: hero/) -->
+  <!-- Native Smooth Crossfade Carousel Section (Storage folder: hero/) -->
   <section class="bottom-carousel-section">
     <div
       id="galleryCarousel"
-      class="carousel slide carousel-fade"
-      data-bs-ride="carousel"
-      data-bs-interval="3000"
+      class="native-carousel"
+      (mouseenter)="pauseCarousel()"
+      (mouseleave)="resumeCarousel()"
+      (touchstart)="onCarouselTouchStart($event)"
+      (touchend)="onCarouselTouchEnd($event)"
     >
-      <div class="carousel-indicators">
-        @for (img of topBackgroundImages; track $index) {
-          <button
-            type="button"
-            data-bs-target="#galleryCarousel"
-            [attr.data-bs-slide-to]="$index"
-            [class.active]="$index === 0"
-          ></button>
-        }
-      </div>
-      <div class="carousel-inner">
-        @for (img of topBackgroundImages; track $index) {
+      <div class="native-carousel-track">
+        @for (img of topBackgroundImages; track img) {
           <div
-            class="carousel-item"
-            [class.active]="$index === 0"
+            class="native-carousel-slide"
+            [class.active]="$index === activeSlide()"
             [class.skeleton-shimmer]="!isImageLoaded('carousel-' + $index)"
           >
             <img
               [src]="img"
-              class="d-block w-100"
-              alt="Carousel Image"
+              alt="Featured showcase slide"
               loading="lazy"
               decoding="async"
               draggable="false"
@@ -320,22 +332,37 @@
           </div>
         }
       </div>
-      <button
-        class="carousel-control-prev"
-        type="button"
-        data-bs-target="#galleryCarousel"
-        data-bs-slide="prev"
-      >
-        <span class="carousel-control-prev-icon"></span>
-      </button>
-      <button
-        class="carousel-control-next"
-        type="button"
-        data-bs-target="#galleryCarousel"
-        data-bs-slide="next"
-      >
-        <span class="carousel-control-next-icon"></span>
-      </button>
+
+      @if (topBackgroundImages.length > 1) {
+        <button
+          class="native-carousel-btn prev"
+          type="button"
+          aria-label="Previous slide"
+          (click)="prevSlide()"
+        >
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button
+          class="native-carousel-btn next"
+          type="button"
+          aria-label="Next slide"
+          (click)="nextSlide()"
+        >
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+
+        <div class="native-carousel-dots" role="tablist" aria-label="Carousel slides">
+          @for (img of topBackgroundImages; track img) {
+            <button
+              type="button"
+              class="carousel-dot"
+              [class.active]="$index === activeSlide()"
+              [attr.aria-label]="'Go to slide ' + ($index + 1)"
+              (click)="goToSlide($index)"
+            ></button>
+          }
+        </div>
+      }
     </div>
   </section>
 
