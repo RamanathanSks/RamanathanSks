@@ -92,11 +92,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   @HostListener('contextmenu', ['$event'])
   onRightClick(event: Event): void {
-    const target = event.target as HTMLElement | null;
-    if (target?.tagName === 'IMG') {
-      this.openSnackBar('Image download disabled ⛔');
-      event.preventDefault();
-    }
+    this.openSnackBar('Disabled ⛔');
+    event.preventDefault();
   }
 
   gotop(): void {
